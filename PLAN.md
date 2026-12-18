@@ -63,27 +63,28 @@ Rules:
 
 ### 4.2 Popover
 
-Two levels, fixed width (320 pt). Decided after M2: five rows that each had a graph had started to feel cluttered, and tabs would hide the overview behind clicks.
+Two levels, fixed width (320 pt). Redesigned twice after M2: five rows that each had a graph felt cluttered, and the plain list that replaced them felt too bare. The overview now leads with how the Mac is doing.
 
 ```
 Overview                                Detail (slides in from the right)
 ┌───────────────────────────────────┐   ┌───────────────────────────────────┐
-│  MacBook Pro          up 3d 4h    │   │  ‹ Overview                       │
-│                                   │   │  CPU                              │
-│  CPU          23%              ›  │   │  23%                              │
-│  Memory       61%              ›  │   │  ▁▂▂▃▅▃▂▁▂▃▅▆▅▃▂▁▂▃▂▁  (5 min)    │
-│  Temperature  48°  Normal      ›  │   │  User 15%  System 8%  Idle 77%    │
-│  Network      ↓1.2M ↑40K       ›  │   │                                   │
-│  Disk         412 GB free      ›  │   │  Using the most                   │
+│  (◒)  All good                    │   │  ‹ Overview                       │
+│       MacBook Pro · up 3d 4h      │   │  CPU                              │
+│                                   │   │  23%                              │
+│   ╭───╮     ╭───╮     ╭───╮       │   │  ▁▂▂▃▅▃▂▁▂▃▅▆▅▃▂▁▂▃▂▁  (5 min)    │
+│   │23%│     │61%│     │48°│       │   │  User 15%  System 8%  Idle 77%    │
+│   ╰───╯     ╰───╯     ╰───╯       │   │                                   │
+│    CPU     Memory     Temp        │   │  Using the most                   │
 │                                   │   │  ▣ Xcode                     6%   │
-│                        ⚙︎  ⏻      │   │  ▣ Safari                    2%   │
-└───────────────────────────────────┘   │  Open Activity Monitor            │
-                                        └───────────────────────────────────┘
+│  Network          ↓1.2M ↑40K   ›  │   │  ▣ Safari                    2%   │
+│  Disk             412 GB free  ›  │   │  Open Activity Monitor            │
+│                           ⚙︎  ⏻   │   └───────────────────────────────────┘
+└───────────────────────────────────┘
 ```
 
-- The overview is a quiet list: label and value only, no graphs. A value takes the attention color when it's the reason the orb is orange or red.
-- A detail page has the big value, a graph of the recent history, the secondary numbers and, for CPU and Memory, the five apps using the most. The left arrow key or "‹ Overview" goes back.
-- Readings that aren't available are shown as "–", or, for temperature, as the thermal state.
+- **Status.** A large glass orb filled to the current CPU load, and one sentence: "All good", or what needs attention ("CPU is busy", "Memory is tight", "Running hot"). When something's wrong the orb, the sentence and the matching ring take the attention color, and the sentence opens the page that explains it.
+- **Rings** for CPU, memory and temperature (30–100 °C, or the thermal state without sensors). **Lines** for network and disk.
+- Every ring and line opens its detail page: the big value, a graph of the recent history, the secondary numbers and, for CPU and Memory, the five apps using the most. The left arrow key or "‹ Overview" goes back. No hover hints, by choice.
 
 ### 4.3 Visual language
 

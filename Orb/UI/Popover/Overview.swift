@@ -1,0 +1,226 @@
+import SwiftUI
+
+/// The first screen: how the Mac is doing in one sentence, rings for CPU, memory and
+/// temperature, and quiet lines for network and disk. Everything opens its detail page.
+struct Overview: View {
+    let model: AppModel
+    let open: (MetricKind) -> Void
+
+    private var store: MetricsStore { model.store }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            StatusHeader(store: store, open: open)
+            HStack(spacing: 0) {
+                ForEach([MetricKind.cpu, .memory, .temperature]) { kind in
+                    RingGauge(kind: kind, reading: store.ringReading(for: kind)) { open(kind) }
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            VStack(spacing: 0) {
+                OverviewLine(kind: .network, summary: store.summary(for: .network)) { open(.network) }
+                Divider().opacity(0.5)
+                OverviewLine(kind: .disk, summary: store.summary(for: .disk)) { open(.disk) }
+            }
+            .padding(.horizontal, -6)
+            HStack(spacing: 12) {
+                Spacer()
+                Button("Settings", systemImage: "gearshape") { model.showSettings() }
+                Button("Quit Orb", systemImage: "power") { NSApp.terminate(nil) }
+            }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.borderless)
+            .foregroundStyle(.secondary)
+        }
+    }
+}
+
+// MARK: - Status
+
+private struct StatusHeader: View {
+    let store: MetricsStore
+    let open: (MetricKind) -> Void
+
+    var body: some View {
+        HStack(spacing: 14) {
+            BigOrb(level: store.smoothedCPU ?? 0, tint: store.attentionColor)
+                .frame(width: 48, height: 48)
+            VStack(alignment: .leading, spacing: 2) {
+                if let attention = store.attention {
+                    // When something's wrong, the sentence is the way to what's causing it.
+                    Button { open(attention.page) } label: {
+                        HStack(spacing: 4) {
+                            Text(attention.sentence)
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                        }
+                        .foregroundStyle(store.attentionColor ?? .primary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Shows what's causing it")
+                } else {
+                    Text("All good")
+                }
+                TimelineView(.periodic(from: .now, by: 60)) { _ in
+                    Text("\(SystemInfo.computerName) · up \(Format.uptime(SystemInfo.uptime))")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            .font(.title3.weight(.semibold))
+            Spacer(minLength: 0)
+        }
+        .animation(.smooth, value: store.attention)
+    }
+}
+
+/// The orb from the menu bar, drawn large: glass, with liquid at the current CPU load.
+private struct BigOrb: View {
+    var level: Double
+    var tint: Color?
+
+    var body: some View {
+        let color = tint ?? .accentColor
+        ZStack {
+            Circle().fill(color.opacity(0.08))
+            Liquid(level: max(level, OrbLevel.sliver))
+                .fill(color.gradient)
+                .clipShape(Circle())
+                .padding(4)
+            Circle()
+                .fill(RadialGradient(colors: [.white.opacity(0.45), .clear], center: UnitPoint(x: 0.32, y: 0.25),
+                                     startRadius: 0, endRadius: 26))
+            Circle().strokeBorder(.primary.opacity(0.35), lineWidth: 1.5)
+        }
+        .animation(.smooth(duration: 0.8), value: level)
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Rings
+
+/// What a ring shows: how full it is, the text in its middle, and its attention color.
+struct RingReading: Equatable {
+    var fraction: Double
+    var text: String
+    var tint: Color?
+}
+
+extension MetricsStore {
+    func ringReading(for kind: MetricKind) -> RingReading {
+        let summary = summary(for: kind)
+        let fraction: Double = switch kind {
+        case .cpu: cpu?.total ?? 0
+        case .memory: memory?.fraction ?? 0
+        case .temperature:
+            // 30 °C is a cold Mac and 100 °C is the limit. Without sensors, the thermal state.
+            if let temperature { (temperature.average - 30) / 70 } else { thermalFraction }
+        default: 0
+        }
+        return RingReading(fraction: min(max(fraction, 0), 1), text: summary.value, tint: summary.tint)
+    }
+
+    private var thermalFraction: Double {
+        switch thermalState {
+        case .nominal: 0.25
+        case .fair: 0.5
+        case .serious: 0.75
+        default: 1
+        }
+    }
+
+    var attentionColor: Color? {
+        attention.map { $0.severity == .critical ? .red : .orange }
+    }
+}
+
+private struct RingGauge: View {
+    let kind: MetricKind
+    let reading: RingReading
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 6) {
+                ZStack {
+                    Circle().stroke(.quaternary, lineWidth: 7)
+                    Circle()
+                        .trim(from: 0, to: reading.fraction)
+                        .stroke(reading.tint ?? .accentColor, style: StrokeStyle(lineWidth: 7, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                    Text(reading.text)
+                        .font(.system(size: reading.text.count > 4 ? 12 : 15, weight: .semibold))
+                        .monospacedDigit()
+                        .contentTransition(.numericText())
+                        .foregroundStyle(reading.tint.map(AnyShapeStyle.init) ?? AnyShapeStyle(.primary))
+                        .minimumScaleFactor(0.7)
+                        .lineLimit(1)
+                        .padding(.horizontal, 10)
+                }
+                .frame(width: 72, height: 72)
+                .animation(.smooth(duration: 0.6), value: reading.fraction)
+                Text(kind == .temperature ? "Temp" : kind.title)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(kind.title)
+        .accessibilityValue(reading.text)
+        .accessibilityHint("Shows details")
+    }
+}
+
+// MARK: - Lines
+
+private struct OverviewLine: View {
+    let kind: MetricKind
+    let summary: MetricSummary
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Text(kind.title)
+                    .foregroundStyle(.secondary)
+                Spacer(minLength: 8)
+                SummaryText(summary: summary, size: .body)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .padding(.vertical, 8)
+            .padding(.horizontal, 6)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(kind.title)
+        .accessibilityValue(summary.spoken)
+        .accessibilityHint("Shows details")
+    }
+}
+
+// MARK: - Attention wording
+
+extension Attention {
+    var sentence: String {
+        switch (reason, severity) {
+        case (.cpu, _): "CPU is busy"
+        case (.memory, .warning): "Memory is tight"
+        case (.memory, .critical): "Memory is very tight"
+        case (.thermal, .warning): "Running hot"
+        case (.thermal, .critical): "Running very hot"
+        }
+    }
+
+    /// The detail page that explains it.
+    var page: MetricKind {
+        switch reason {
+        case .cpu: .cpu
+        case .memory: .memory
+        case .thermal: .temperature
+        }
+    }
+}

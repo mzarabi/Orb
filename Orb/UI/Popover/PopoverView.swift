@@ -29,74 +29,6 @@ struct PopoverView: View {
     }
 }
 
-// MARK: - Overview
-
-private struct Overview: View {
-    let model: AppModel
-    let open: (MetricKind) -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(SystemInfo.computerName)
-                    .font(.headline)
-                Spacer()
-                TimelineView(.periodic(from: .now, by: 60)) { _ in
-                    Text("up \(Format.uptime(SystemInfo.uptime))")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                }
-            }
-            VStack(spacing: 2) {
-                ForEach(MetricKind.allCases) { kind in
-                    OverviewRow(kind: kind, summary: model.store.summary(for: kind)) { open(kind) }
-                }
-            }
-            .padding(.horizontal, -6)
-            HStack(spacing: 12) {
-                Spacer()
-                Button("Settings", systemImage: "gearshape") { model.showSettings() }
-                Button("Quit Orb", systemImage: "power") { NSApp.terminate(nil) }
-            }
-            .labelStyle(.iconOnly)
-            .buttonStyle(.borderless)
-            .foregroundStyle(.secondary)
-        }
-    }
-}
-
-private struct OverviewRow: View {
-    let kind: MetricKind
-    let summary: MetricSummary
-    let action: () -> Void
-    @State private var hovering = false
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 12) {
-                Text(kind.title)
-                    .foregroundStyle(.secondary)
-                    .frame(width: 92, alignment: .leading)
-                SummaryText(summary: summary, size: .body)
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-            }
-            .padding(.vertical, 7)
-            .padding(.horizontal, 6)
-            .background(hovering ? AnyShapeStyle(.quaternary.opacity(0.6)) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 7))
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
-        .accessibilityLabel(kind.title)
-        .accessibilityValue(summary.spoken)
-        .accessibilityHint("Shows details")
-    }
-}
-
 // MARK: - Detail
 
 private struct DetailPage: View {
@@ -297,7 +229,7 @@ extension MetricsStore {
     }
 }
 
-private struct SummaryText: View {
+struct SummaryText: View {
     enum Size { case body, large }
     let summary: MetricSummary
     let size: Size

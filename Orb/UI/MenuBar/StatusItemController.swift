@@ -26,11 +26,12 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     }
 
     private func render() {
-        let state = withObservationTracking {
-            MenuBarState(store: model.store, preferences: model.preferences)
+        let (state, spokenValue) = withObservationTracking {
+            (MenuBarState(store: model.store, preferences: model.preferences), Self.spokenValue(model.store))
         } onChange: { [weak self] in
             Task { @MainActor in self?.render() }
         }
+        item.button?.setAccessibilityValue(spokenValue)
         guard state != lastState else { return }
         lastState = state
         let image = MenuBarImage.image(for: state)
@@ -39,7 +40,11 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         let length = image.size.width + 10
         if item.length != length { item.length = length }
         item.button?.image = image
-        item.button?.setAccessibilityValue(state.text)
+    }
+
+    /// What VoiceOver reads for the item, whatever the display mode shows.
+    private static func spokenValue(_ store: MetricsStore) -> String {
+        store.smoothedCPU.map { "CPU \(Format.percent($0))" } ?? ""
     }
 
     @objc private func toggle() {

@@ -44,7 +44,7 @@ nonisolated struct NetworkReader {
 
     /// Walks the routing socket's interface list. Its `if_data64` counters are 64-bit, unlike the
     /// 32-bit ones `getifaddrs` returns, which wrap every 4 GB.
-    private mutating func currentCounters() -> NetworkCounters? {
+    mutating func currentCounters() -> NetworkCounters? {
         var mib: [Int32] = [CTL_NET, PF_ROUTE, 0, 0, NET_RT_IFLIST2, 0]
         var length = 0
         guard sysctl(&mib, u_int(mib.count), nil, &length, nil, 0) == 0, length > 0 else { return nil }

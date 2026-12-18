@@ -44,7 +44,14 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
 
     /// What VoiceOver reads for the item, whatever the display mode shows.
     private static func spokenValue(_ store: MetricsStore) -> String {
-        store.smoothedCPU.map { "CPU \(Format.percent($0))" } ?? ""
+        let cpu = store.smoothedCPU.map { "CPU \(Format.percent($0))" } ?? ""
+        guard let attention = store.attention else { return cpu }
+        let reason = switch attention.reason {
+        case .cpu: "CPU is busy"
+        case .memory: "memory is under pressure"
+        case .thermal: "your Mac is running hot"
+        }
+        return "\(cpu), needs attention: \(reason)"
     }
 
     @objc private func toggle() {

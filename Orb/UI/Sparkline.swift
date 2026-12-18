@@ -6,6 +6,8 @@ nonisolated struct Sparkline: Shape {
     var values: [Double]
     var ceiling: Double?
     var floor: Double = 0
+    /// The value drawn at the bottom edge, for metrics that never reach zero (temperature).
+    var bottom: Double = 0
     /// How many samples the full width stands for, so a short history starts at the right.
     var capacity: Int
 
@@ -13,12 +15,12 @@ nonisolated struct Sparkline: Shape {
         var path = Path()
         guard values.count > 1 else { return path }
         let top = ceiling ?? max(values.max() ?? 0, floor)
-        guard top > 0 else { return path }
+        guard top > bottom else { return path }
         let step = rect.width / CGFloat(max(capacity - 1, 1))
         let startX = rect.maxX - step * CGFloat(values.count - 1)
         for (index, value) in values.enumerated() {
             let point = CGPoint(x: startX + step * CGFloat(index),
-                                y: rect.maxY - rect.height * CGFloat(min(max(value / top, 0), 1)))
+                                y: rect.maxY - rect.height * CGFloat(min(max((value - bottom) / (top - bottom), 0), 1)))
             if index == 0 { path.move(to: point) } else { path.addLine(to: point) }
         }
         return path

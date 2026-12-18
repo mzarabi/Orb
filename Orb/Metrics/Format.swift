@@ -24,11 +24,24 @@ nonisolated enum Format {
         return "\(compact.dropLast()) \(compact.last!)B/s"
     }
 
+    static func degrees(_ celsius: Double) -> String {
+        "\(Int(celsius.rounded()))°"
+    }
+
     static func bytes(_ bytes: UInt64) -> String {
         let gb = Double(bytes) / 1_073_741_824
+        if gb >= 1000 { return String(format: "%.1f TB", gb / 1024) }
         if gb >= 10 { return "\(Int(gb.rounded())) GB" }
         if gb >= 1 { return String(format: "%.1f GB", gb) }
         return "\(Int((Double(bytes) / 1_048_576).rounded())) MB"
+    }
+
+    /// Disk sizes in decimal units, as Finder shows them ("412 GB", "1.0 TB").
+    static func diskBytes(_ bytes: UInt64) -> String {
+        let gb = Double(bytes) / 1e9
+        if gb >= 999.5 { return String(format: "%.1f TB", gb / 1000) }
+        if gb >= 10 { return "\(Int(gb.rounded())) GB" }
+        return String(format: "%.1f GB", gb)
     }
 
     static func uptime(_ seconds: TimeInterval) -> String {

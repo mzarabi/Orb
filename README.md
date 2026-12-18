@@ -20,3 +20,7 @@ make install   # release build into /Applications
 ```
 
 Needs Xcode 26 and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
+
+## Credits
+
+The SMC temperature reader follows the approach of [Stats](https://github.com/exelban/stats) by Serhiy Mytrovtsiy (MIT).

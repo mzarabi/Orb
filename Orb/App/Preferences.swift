@@ -14,15 +14,21 @@ enum DisplayMode: String, CaseIterable, Identifiable {
 }
 
 enum MetricKind: String, CaseIterable, Identifiable {
-    case cpu, memory, network
+    case cpu, memory, temperature, network, disk
     var id: Self { self }
     var title: String {
         switch self {
         case .cpu: "CPU"
         case .memory: "Memory"
+        case .temperature: "Temperature"
         case .network: "Network"
+        case .disk: "Disk"
         }
     }
+
+    /// The metrics that can be shown next to the orb. Free disk space barely changes, so it
+    /// isn't one of them.
+    static let menuBarCases: [MetricKind] = [.cpu, .memory, .temperature, .network]
 }
 
 enum UpdateSpeed: String, CaseIterable, Identifiable {
@@ -57,7 +63,7 @@ final class Preferences {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         displayMode = defaults.string(forKey: "displayMode").flatMap(DisplayMode.init) ?? .glyph
-        metric = defaults.string(forKey: "metric").flatMap(MetricKind.init) ?? .cpu
+        metric = defaults.string(forKey: "metric").flatMap(MetricKind.init).flatMap { MetricKind.menuBarCases.contains($0) ? $0 : nil } ?? .cpu
         speed = defaults.string(forKey: "speed").flatMap(UpdateSpeed.init) ?? .normal
     }
 }

@@ -9,12 +9,15 @@ struct MenuBarState: Equatable {
     var spark: [Double]
     var sparkCeiling: Double?
     var sparkFloor: Double
+    var sparkBottom: Double = 0
+    var attention: Attention?
 
     init(store: MetricsStore, preferences: Preferences) {
         mode = preferences.displayMode
         metric = preferences.metric
         level = OrbLevel.fill(for: store.smoothedCPU ?? 0)
         sparkFloor = 10_000
+        attention = store.attention
         switch metric {
         case .cpu:
             text = store.smoothedCPU.map(Format.percent) ?? "–"
@@ -24,14 +27,35 @@ struct MenuBarState: Equatable {
             text = store.memory.map { Format.percent($0.fraction) } ?? "–"
             spark = store.memoryHistory.suffix(MetricsStore.sparkLength)
             sparkCeiling = 1
-        case .network:
+        case .temperature:
+            text = store.temperature.map { Format.degrees($0.average) } ?? "–"
+            spark = store.temperatureHistory.suffix(MetricsStore.sparkLength)
+            sparkCeiling = 100
+            sparkBottom = 30
+        case .network, .disk:
             text = store.smoothedDown.map { "↓" + Format.compactRate($0) } ?? "–"
             spark = store.downHistory.suffix(MetricsStore.sparkLength)
             sparkCeiling = nil
         }
+        if let attention {
+            // While something needs attention, say what it is, in every mode: the color is
+            // never the only cue.
+            text = Self.attentionText(attention, store: store)
+            spark = []
+            level = attention.reason == .cpu ? 1 : level
+            return
+        }
         // Only what's drawn counts for redrawing: in glyph mode the text and graph don't matter.
         if mode != .number { text = "" }
         if mode != .spark { spark = [] }
+    }
+
+    private static func attentionText(_ attention: Attention, store: MetricsStore) -> String {
+        switch attention.reason {
+        case .cpu: store.smoothedCPU.map(Format.percent) ?? "CPU"
+        case .memory: "Mem"
+        case .thermal: store.temperature.map { Format.degrees($0.average) } ?? "Hot"
+        }
     }
 }
 
@@ -46,28 +70,35 @@ enum MenuBarImage {
     static let font = NSFont.monospacedDigitSystemFont(ofSize: 12.5, weight: .medium)
 
     static func image(for state: MenuBarState) -> NSImage {
-        let textWidth: CGFloat = state.metric == .network ? 44 : 33
-        let width: CGFloat = switch state.mode {
-        case .glyph: glyphSize
-        case .number: glyphSize + spacing + textWidth
-        case .spark: glyphSize + spacing + sparkSize.width
+        let textWidth: CGFloat = state.metric == .network && state.attention == nil ? 44 : 33
+        let showsText = state.mode == .number || state.attention != nil
+        let width: CGFloat = if showsText {
+            glyphSize + spacing + textWidth
+        } else if state.mode == .spark {
+            glyphSize + spacing + sparkSize.width
+        } else {
+            glyphSize
+        }
+        // Attention is drawn in color, so it can't be a template image. The system colors
+        // resolve against the menu bar's own appearance when the image is drawn.
+        let color: NSColor = switch state.attention?.severity {
+        case nil: .black
+        case .warning: .systemOrange
+        case .critical: .systemRed
         }
         let image = NSImage(size: NSSize(width: width, height: height), flipped: false) { _ in
-            NSColor.black.set()
+            color.set()
             drawOrb(in: CGRect(x: 0, y: (height - glyphSize) / 2, width: glyphSize, height: glyphSize), level: state.level)
             let x = glyphSize + spacing
-            switch state.mode {
-            case .glyph:
-                break
-            case .number:
-                drawText(state.text, in: CGRect(x: x, y: 0, width: textWidth, height: height))
-            case .spark:
+            if showsText {
+                drawText(state.text, color: color, in: CGRect(x: x, y: 0, width: textWidth, height: height))
+            } else if state.mode == .spark {
                 drawSpark(state, in: CGRect(x: x, y: (height - sparkSize.height) / 2,
                                             width: sparkSize.width, height: sparkSize.height))
             }
             return true
         }
-        image.isTemplate = true
+        image.isTemplate = state.attention == nil
         return image
     }
 
@@ -96,11 +127,11 @@ enum MenuBarImage {
         NSGraphicsContext.restoreGraphicsState()
     }
 
-    private static func drawText(_ text: String, in rect: CGRect) {
+    private static func drawText(_ text: String, color: NSColor, in rect: CGRect) {
         let paragraph = NSMutableParagraphStyle()
         paragraph.alignment = .right
         paragraph.lineBreakMode = .byClipping
-        let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.black, .paragraphStyle: paragraph]
+        let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: color, .paragraphStyle: paragraph]
         let size = (text as NSString).size(withAttributes: attributes)
         (text as NSString).draw(in: CGRect(x: rect.minX, y: rect.midY - size.height / 2, width: rect.width, height: size.height),
                                 withAttributes: attributes)
@@ -109,8 +140,9 @@ enum MenuBarImage {
     private static func drawSpark(_ state: MenuBarState, in rect: CGRect) {
         let values = state.spark
         guard values.count > 1 else { return }
+        let bottom = state.sparkBottom
         let top = state.sparkCeiling ?? max(values.max() ?? 0, state.sparkFloor)
-        guard top > 0 else { return }
+        guard top > bottom else { return }
         let step = rect.width / CGFloat(MetricsStore.sparkLength - 1)
         let startX = rect.maxX - step * CGFloat(values.count - 1)
         let path = NSBezierPath()
@@ -119,7 +151,7 @@ enum MenuBarImage {
         path.lineJoinStyle = .round
         for (index, value) in values.enumerated() {
             let point = CGPoint(x: startX + step * CGFloat(index),
-                                y: rect.minY + rect.height * CGFloat(min(max(value / top, 0), 1)))
+                                y: rect.minY + rect.height * CGFloat(min(max((value - bottom) / (top - bottom), 0), 1)))
             if index == 0 { path.move(to: point) } else { path.line(to: point) }
         }
         path.stroke()

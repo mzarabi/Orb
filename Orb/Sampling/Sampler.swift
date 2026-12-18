@@ -36,7 +36,7 @@ final class Sampler {
     }
 
     private func observeSpeed() {
-        withObservationTracking { _ = preferences.speed } onChange: { [weak self] in
+        withObservationTracking { _ = (preferences.speed, preferences.metric) } onChange: { [weak self] in
             Task { @MainActor in
                 self?.restart()
                 self?.observeSpeed()
@@ -65,8 +65,14 @@ final class Sampler {
         }
     }
 
+    /// Temperature and disk are only read when something on screen shows them.
+    private var needs: ReadingNeeds {
+        ReadingNeeds(temperature: popoverOpen || preferences.metric == .temperature, disk: popoverOpen,
+                     temperatureMaxAge: popoverOpen ? .zero : .seconds(6))
+    }
+
     private func tick() async {
-        let snapshot = await reader.sample()
+        let snapshot = await reader.sample(needs)
         guard !Task.isCancelled else { return }
         lastSample = .now
         store.apply(snapshot)

@@ -32,3 +32,26 @@ struct LiveReaderTests {
         #expect(rate.down >= 0 && rate.up >= 0)
     }
 }
+
+/// Like the readers above, but for the M2 ones. The SMC isn't public API, so a failure here on a
+/// new chip means the key discovery needs another look.
+struct LiveM2ReaderTests {
+    @Test func temperatureReaderFindsCoreSensors() throws {
+        var reader = TemperatureReader()
+        let reading = reader.read()
+        let temperature = try #require(reading)
+        #expect(Temperature.plausible.contains(temperature.average))
+        #expect(temperature.hottest >= temperature.average)
+    }
+
+    @Test func diskReaderSeesTheStartupDisk() async throws {
+        var reader = DiskReader()
+        let usage = try #require(reader.usage())
+        #expect(usage.total > 0 && usage.free > 0 && usage.free <= usage.total)
+        _ = reader.activity()
+        try await Task.sleep(for: .milliseconds(300))
+        let second = reader.activity()
+        let activity = try #require(second)
+        #expect(activity.read >= 0 && activity.write >= 0)
+    }
+}

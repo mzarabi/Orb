@@ -58,7 +58,7 @@ Spark      ◒ ▁▂▂▃▅▃▂             a tiny 60-second sparkline of t
 Rules:
 - **No jitter.** Use `.monospacedDigit()`, a fixed width per mode, and round to whole numbers. Network uses fixed-width compact units (`1.2M`, `340K`) so the item never resizes.
 - **The orb glyph.** A 16 pt template image: a 1.5 pt ring with a liquid fill clipped inside it and a slight wave on its surface. Small fill differences are hard to see at this size, so the level snaps to a few steps (empty, ¼, ½, ¾, full) instead of moving continuously, and an idle Mac always shows a thin sliver rather than an empty ring.
-- **Attention state.** When something crosses a threshold (CPU over 85% sustained for 10 s, memory pressure *warning* or worse, temperature at *serious*), the glyph takes the semantic color and shows that metric briefly. Otherwise the item stays monochrome and template-rendered like every system icon.
+- **Attention state.** When something crosses a threshold (CPU over 85% sustained for 10 s, memory pressure *warning* or worse, temperature at *serious*), the orb turns orange (warning) or red (critical) and a short label says why (`96%`, `Mem`, or the temperature), for as long as the condition lasts. CPU uses hysteresis: it starts at an 85% average over 10 s and clears below 75%. The thermal state *fair* is normal under load and doesn't count. Otherwise the item stays monochrome and template-rendered like every system icon.
 - **Smoothing.** Show a short moving average, not raw samples, so the number doesn't flicker.
 
 ### 4.2 Popover
@@ -121,12 +121,14 @@ Everything in M1 uses public, documented APIs. Anything private is isolated behi
 | Network | `sysctl` `NET_RT_IFLIST2` → `if_msghdr2.ifm_data` (`if_data64`) | Public | Don't use `getifaddrs`, whose `if_data` counters are 32-bit and wrap at 4 GB. Sum the physical interfaces and skip loopback and tunnels (`utun*`, `awdl*`, `llw*`). |
 | Battery (not planned) | `IOPSCopyPowerSourcesInfo` + `IOPSNotificationCreateRunLoopSource` | Public | Left out: most people who care already run a dedicated battery app. Event-driven if it's ever added. |
 | Disk | `URLResourceValues.volumeAvailableCapacityForImportantUsage`; activity from IOKit `IOBlockStorageDriver` statistics | Public | Use "important usage" capacity to match what Finder shows. |
-| Temperature | `ProcessInfo.thermalState` (public) as the *signal*; the actual °C from `IOHIDEventSystemClient` sensor services | °C is **private** | thermalState alone is enough for the attention state. The degree number is a nice-to-have behind its own reader. |
+| Temperature | `ProcessInfo.thermalState` (public) as the *signal*; the actual °C from SMC keys via the `AppleSMC` user client | °C is **private** | thermalState alone drives the attention state. The °C reader finds the core sensors once at startup (`Tp*`, `Te*` and `Tf0*` keys of type `flt `, read between 10 and 110 °C) and reports their average and hottest. See the note below. |
 | GPU % | IORegistry `IOAccelerator` → `PerformanceStatistics["Device Utilization %"]` | Undocumented but stable | M4. |
 | Top processes | `proc_listallpids` + `proc_pid_rusage(RUSAGE_INFO_V4)`, CPU time deltas | Public (libproc) | M3. Sample only while the popover is open. **Unverified:** an unprivileged app may get `EPERM` for root-owned processes (WindowServer, kernel_task, mds_stores), which are often the real culprits. Check what's visible and how exelban/stats handles it before committing to M3's design. |
 | Power draw (later) | `IOReport` energy channels | **Private** | Not committed. |
 
-**Before writing any private-API reader, read how exelban/stats (MIT) does it.** It's the reference for the Apple Silicon temperature sensors (HID usage page and sensor names per chip family) and the GPU readers. Credit it in the README for anything adapted.
+**Before writing any private-API reader, read how exelban/stats (MIT) does it.** It's the reference for the Apple Silicon temperature sensors and the GPU readers. Credit it in the README for anything adapted.
+
+**Temperature, as measured on an M3 Pro (M2 milestone).** Stats reads CPU temperature from per-chip lists of SMC keys and, optionally, HID sensors named `pACC/eACC MTR`. On this M3 Pro, the HID service exposes no such sensors, only `PMU tdie*`, which rose just 2 °C under full load on all cores, so they don't track the CPU. The SMC `Tp*` (performance) and `Te*` (efficiency) keys did: an average of 49 → 65 °C and a hottest of 76 °C. Several `Tf*` keys return fixed values (for example 73.6 °C) and are left out. Rather than keep per-chip key lists, Orb discovers keys by prefix at startup. It needs checking on M1, M2 and M4 machines.
 
 ## 6. Architecture
 
@@ -174,6 +176,9 @@ These are acceptance criteria for M1, not aspirations:
 | Orb only (default) | 0.12% | 20 MB |
 | Orb and number | 0.43% | 20 MB |
 | Orb and graph | 0.63% | 20 MB |
+| Orb and temperature (M2) | 0.27% | 13 MB |
+
+With only the menu bar showing, temperature is read at most every 6 s, and disk not at all; both are read every second while the popover is open.
 
 Orb only meets the budget. The other two modes change the image on almost every sample, and most of that cost is AppKit updating the status item, not Orb's own work. Two fixes have already been made: drawing with AppKit instead of SwiftUI's `ImageRenderer` (which cost a GPU pass and leaked memory) and giving the item a fixed length. Still to try: update the number only when its rounded value changes by at least 2 points, and test whether drawing into a subview avoids the status item's per-update work. Not measured yet: the popover open at 1 s.
 
@@ -197,7 +202,7 @@ Orb only meets the budget. The other two modes change the image on almost every 
 | Risk | Mitigation |
 |---|---|
 | Private sensor APIs change in a macOS update | Isolate them in their own readers; failure hides the row instead of crashing; the attention state relies on the public `thermalState` |
-| Sensor names differ between M-series generations | Pick the hottest matching CPU-die sensor rather than hard-coding names; test on every chip available |
+| Sensor names differ between M-series generations | Discover SMC keys by prefix instead of hard-coding names, and drop implausible readings. A live test (`LiveM2ReaderTests`) fails if no sensors are found; run it on every chip available |
 | Counter wraparound and resets (sleep, interface changes) | 64-bit counters; treat negative deltas as a reset and skip that sample |
 | The app itself shows up in CPU usage | The §7 budget, and `make perf` |
 | Top processes miss root-owned processes | Verify early (§5). Fallback: show what's visible and label it "your apps", or parse `top`'s output, which sees everything |

@@ -18,12 +18,14 @@ struct PopoverView: View {
             VStack(spacing: 4) {
                 cpuRow
                 memoryRow
+                temperatureRow
                 networkRow
+                diskRow
             }
             footer
         }
         .padding(16)
-        .frame(width: 320)
+        .frame(width: 340)
         .animation(.snappy(duration: 0.25), value: expanded)
     }
 
@@ -44,6 +46,7 @@ struct PopoverView: View {
     private var cpuRow: some View {
         MetricRow(kind: .cpu, expanded: $expanded,
                   value: store.cpu.map { Format.percent($0.total) } ?? "–",
+                  tint: tint(for: .cpu),
                   history: store.cpuHistory, ceiling: 1) {
             if let cpu = store.cpu {
                 Detail("User", Format.percent(cpu.user))
@@ -56,6 +59,7 @@ struct PopoverView: View {
     private var memoryRow: some View {
         MetricRow(kind: .memory, expanded: $expanded,
                   value: store.memory.map { Format.percent($0.fraction) } ?? "–",
+                  tint: tint(for: .memory),
                   history: store.memoryHistory, ceiling: 1) {
             if let memory = store.memory {
                 Detail("Pressure", memory.pressure.title)
@@ -65,6 +69,41 @@ struct PopoverView: View {
                 Detail("Swap", Format.bytes(memory.swapUsed))
             }
         }
+    }
+
+    /// With no temperature sensors available it still shows the system's thermal state.
+    private var temperatureRow: some View {
+        MetricRow(kind: .temperature, expanded: $expanded,
+                  value: store.temperature.map { Format.degrees($0.average) } ?? store.thermalState.title,
+                  subvalue: store.temperature == nil ? nil : store.thermalState.title,
+                  tint: tint(for: .thermal),
+                  history: store.temperatureHistory, ceiling: 100, bottom: 30) {
+            if let temperature = store.temperature {
+                Detail("Average", Format.degrees(temperature.average))
+                Detail("Hottest", Format.degrees(temperature.hottest))
+            }
+            Detail("Thermal state", store.thermalState.title)
+        }
+    }
+
+    private var diskRow: some View {
+        MetricRow(kind: .disk, expanded: $expanded,
+                  value: store.disk.map { Format.diskBytes($0.free) } ?? "–",
+                  subvalue: store.disk == nil ? nil : "free",
+                  history: store.diskHistory, floor: 1_000_000) {
+            if let disk = store.disk {
+                Detail("Used", "\(Format.diskBytes(disk.used)) of \(Format.diskBytes(disk.total))")
+            }
+            if let activity = store.diskActivity {
+                Detail("Read", Format.rate(activity.read))
+                Detail("Write", Format.rate(activity.write))
+            }
+        }
+    }
+
+    private func tint(for reason: Attention.Reason) -> Color? {
+        guard let attention = store.attention, attention.reason == reason else { return nil }
+        return attention.severity == .critical ? .red : .orange
     }
 
     private var networkRow: some View {
@@ -98,10 +137,12 @@ private struct MetricRow<Details: View>: View {
     @Binding var expanded: MetricKind?
     let value: String
     var subvalue: String?
+    var tint: Color?
     let history: RingBuffer<Double>
     var secondary: RingBuffer<Double>?
     var ceiling: Double?
     var floor: Double = 0
+    var bottom: Double = 0
     @ViewBuilder let details: Details
 
     private var isExpanded: Bool { expanded == kind }
@@ -112,10 +153,12 @@ private struct MetricRow<Details: View>: View {
                 Text(kind.title)
                     .font(.callout)
                     .foregroundStyle(.secondary)
-                    .frame(width: 64, alignment: .leading)
+                    .lineLimit(1)
+                    .frame(width: 88, alignment: .leading)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(value)
                         .font(.title3.weight(.medium))
+                        .foregroundStyle(tint.map(AnyShapeStyle.init) ?? AnyShapeStyle(.primary))
                     if let subvalue {
                         Text(subvalue)
                             .font(.callout)
@@ -129,7 +172,7 @@ private struct MetricRow<Details: View>: View {
                 Spacer(minLength: 8)
                 if !isExpanded {
                     graph(length: MetricsStore.sparkLength)
-                        .frame(width: 72, height: 18)
+                        .frame(width: 60, height: 18)
                 }
             }
             if isExpanded {
@@ -157,10 +200,10 @@ private struct MetricRow<Details: View>: View {
         let top = ceiling ?? max((history.suffix(length) + (secondary?.suffix(length) ?? [])).max() ?? 0, floor)
         return ZStack {
             if let secondary {
-                Sparkline(values: secondary.suffix(length), ceiling: top, capacity: length)
+                Sparkline(values: secondary.suffix(length), ceiling: top, bottom: bottom, capacity: length)
                     .stroke(.secondary.opacity(0.6), style: StrokeStyle(lineWidth: 1.2, lineCap: .round, lineJoin: .round))
             }
-            Sparkline(values: history.suffix(length), ceiling: top, capacity: length)
+            Sparkline(values: history.suffix(length), ceiling: top, bottom: bottom, capacity: length)
                 .stroke(.tint, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
         }
     }
@@ -179,6 +222,18 @@ private struct Detail: View {
         GridRow {
             Text(label).foregroundStyle(.secondary)
             Text(value).monospacedDigit()
+        }
+    }
+}
+
+extension ProcessInfo.ThermalState {
+    var title: String {
+        switch self {
+        case .nominal: "Normal"
+        case .fair: "Warm"
+        case .serious: "Hot"
+        case .critical: "Very hot"
+        @unknown default: "Unknown"
         }
     }
 }

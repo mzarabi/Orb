@@ -15,13 +15,13 @@ struct SettingsView: View {
                     ForEach(DisplayMode.allCases) { Text($0.title).tag($0) }
                 }
                 Picker("Metric", selection: $preferences.metric) {
-                    ForEach(MetricKind.allCases) { Text($0.title).tag($0) }
+                    ForEach(MetricKind.menuBarCases) { Text($0.title).tag($0) }
                 }
                 .disabled(preferences.displayMode == .glyph)
             } header: {
                 Text("Menu bar")
             } footer: {
-                Text("The orb fills up as your CPU gets busier.")
+                Text("The orb fills up as your CPU gets busier, and turns orange or red when something needs your attention.")
                     .foregroundStyle(.secondary)
             }
 

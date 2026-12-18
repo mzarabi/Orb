@@ -1,0 +1,12 @@
+#!/bin/zsh
+# Measures a running Orb against the budget in PLAN.md §7. It counts the CPU time Orb actually
+# used over the window (more reliable than top's sampled percentages) and its memory footprint.
+# Start Orb first (make install) and leave the popover closed.
+pid=$(pgrep -x Orb) || { echo "Orb isn't running"; exit 1; }
+seconds=${1:-60}
+cputime() { ps -o time= -p $pid | awk -F'[:.]' '{ print $1 * 60 + $2 + $3 / 100 }' }
+echo "Measuring Orb (pid $pid) for ${seconds}s…"
+before=$(cputime); sleep $seconds; after=$(cputime)
+footprint=$(footprint $pid 2>/dev/null | sed -n 's/.*Footprint: \([0-9.]* [KMG]*B\).*/\1/p' | head -1)
+awk -v a=$before -v b=$after -v s=$seconds -v m="$footprint" \
+    'BEGIN { printf "CPU %.2f%% (budget 0.3%%), memory %s (budget 40 MB)\n", (b - a) / s * 100, m }'

@@ -18,7 +18,7 @@ log=$$(mktemp); $(XCB) $(1) >$$log 2>&1; status=$$?; \
 grep -E "$(2)" $$log | grep -v -e SourcePackages -e iOSSimulator; rm -f $$log; exit $$status
 endef
 
-.PHONY: generate build test lint run install clean
+.PHONY: generate build test lint run install perf clean
 
 generate:
 	@xcodegen generate -q
@@ -46,6 +46,10 @@ install: generate
 	@ditto build/Build/Products/Release/Orb.app /Applications/Orb.app
 	@echo "Installed to /Applications/Orb.app"
 	@open /Applications/Orb.app
+
+# CPU and memory of the running app against the budget in PLAN.md. Use after make install.
+perf:
+	@scripts/perf.sh
 
 clean:
 	rm -rf build Orb.xcodeproj

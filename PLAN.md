@@ -165,7 +165,17 @@ These are acceptance criteria for M1, not aspirations:
 - **Energy:** "Low" in Activity Monitor's Energy tab; no App Nap opt-out unless measured to be needed.
 - **Wakeups:** at most one timer, and it uses `tolerance` so the system can coalesce it.
 
-Add a `make perf` target that launches the release build and prints the `top` averages, so a regression is easy to spot.
+`make perf` measures the running app: the CPU time it actually used over a minute (from `ps`, because `top`'s sampled percentages over-report a mostly idle process) and its memory footprint.
+
+**Measured at M1** (release build, Normal speed, popover closed):
+
+| Menu bar mode | CPU | Memory |
+|---|---|---|
+| Orb only (default) | 0.12% | 20 MB |
+| Orb and number | 0.43% | 20 MB |
+| Orb and graph | 0.63% | 20 MB |
+
+Orb only meets the budget. The other two modes change the image on almost every sample, and most of that cost is AppKit updating the status item, not Orb's own work. Two fixes have already been made: drawing with AppKit instead of SwiftUI's `ImageRenderer` (which cost a GPU pass and leaked memory) and giving the item a fixed length. Still to try: update the number only when its rounded value changes by at least 2 points, and test whether drawing into a subview avoids the status item's per-update work. Not measured yet: the popover open at 1 s.
 
 ## 8. Tooling and conventions (same as LeadKey)
 

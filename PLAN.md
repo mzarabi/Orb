@@ -57,6 +57,7 @@ Spark      ◒ ▁▂▂▃▅▃▂             a tiny 60-second sparkline of t
 
 Rules:
 - **No jitter.** Use `.monospacedDigit()`, a fixed width per mode, and round to whole numbers. Network uses fixed-width compact units (`1.2M`, `340K`) so the item never resizes.
+- **What the orb measures.** The liquid level is CPU load only. Memory "used" sits at 60–90% on a healthy Mac and temperature mostly follows CPU, so blending them would keep the orb looking full. Memory pressure and heat still reach the orb through the attention color. Network and disk never affect it. (Confirmed after M3: keep CPU only.)
 - **The orb glyph.** A 16 pt template image: a 1.5 pt ring with a liquid fill clipped inside it and a slight wave on its surface. Small fill differences are hard to see at this size, so the level snaps to a few steps (empty, ¼, ½, ¾, full) instead of moving continuously, and an idle Mac always shows a thin sliver rather than an empty ring.
 - **Attention state.** When something crosses a threshold (CPU over 85% sustained for 10 s, memory pressure *warning* or worse, temperature at *serious*), the orb turns orange (warning) or red (critical) and a short label says why (`96%`, `Mem`, or the temperature), for as long as the condition lasts. CPU uses hysteresis: it starts at an 85% average over 10 s and clears below 75%. The thermal state *fair* is normal under load and doesn't count. Otherwise the item stays monochrome and template-rendered like every system icon.
 - **Smoothing.** Show a short moving average, not raw samples, so the number doesn't flicker.

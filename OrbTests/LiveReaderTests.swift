@@ -8,10 +8,15 @@ struct LiveReaderTests {
         var reader = CPUReader()
         let first = reader.read()
         #expect(first == nil, "The first read has nothing to compare against")
-        try await Task.sleep(for: .milliseconds(500))
-        let second = reader.read()
-        let load = try #require(second)
-        #expect((0...1).contains(load.total))
+        // On an idle Mac the kernel can go a moment without updating the tick counters, and
+        // the reader then returns nil for that interval (the app skips the sample), so retry.
+        var load: CPULoad?
+        for _ in 0..<6 where load == nil {
+            try await Task.sleep(for: .milliseconds(500))
+            load = reader.read()
+        }
+        let reading = try #require(load)
+        #expect((0...1).contains(reading.total))
     }
 
     @Test func memoryReaderMatchesThisMac() throws {

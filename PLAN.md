@@ -178,7 +178,7 @@ These are acceptance criteria for M1, not aspirations:
 | Orb and graph | 0.63% | 20 MB |
 | Orb and temperature (M2) | 0.27% | 13 MB |
 
-With only the menu bar showing, temperature is read at most every 6 s, and disk not at all; both are read every second while the popover is open.
+With only the menu bar showing, temperature is read at most every 6 s, and disk not at all. With the popover open, temperature is read every 2 s and free disk space every 30 s, because those two readers are the expensive ones (about 9 ms and 5 ms per read on an M3 Pro; the others take well under 1 ms). That puts the readers at roughly 0.5% CPU with the popover open. The popover's own drawing hasn't been measured yet.
 
 Orb only meets the budget. The other two modes change the image on almost every sample, and most of that cost is AppKit updating the status item, not Orb's own work. Two fixes have already been made: drawing with AppKit instead of SwiftUI's `ImageRenderer` (which cost a GPU pass and leaked memory) and giving the item a fixed length. Still to try: update the number only when its rounded value changes by at least 2 points, and test whether drawing into a subview avoids the status item's per-update work. Not measured yet: the popover open at 1 s.
 

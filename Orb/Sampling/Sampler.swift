@@ -68,7 +68,7 @@ final class Sampler {
     /// Temperature and disk are only read when something on screen shows them.
     private var needs: ReadingNeeds {
         ReadingNeeds(temperature: popoverOpen || preferences.metric == .temperature, disk: popoverOpen,
-                     temperatureMaxAge: popoverOpen ? .zero : .seconds(6))
+                     temperatureMaxAge: popoverOpen ? .seconds(2) : .seconds(6))
     }
 
     private func tick() async {

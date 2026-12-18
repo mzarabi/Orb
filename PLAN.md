@@ -37,9 +37,11 @@ These are deliberately out, so "minimal" means something:
 | **M1: MVP** | CPU %, memory pressure and used, network ↑↓ | Daily-drivable on my own Mac for a week, meeting the §7 budget |
 | **M2: Signals** | Disk free and activity, SoC temperature (a single number), the "attention" state | The menu bar changes only when something needs attention |
 | **M3: Why** | Top 3 processes for CPU and memory in the popover, with a click-through to Activity Monitor | You can answer "what's using it?" without leaving the popover |
-| **M4: Polish** | GPU %, alerts at thresholds (a notification, rate-limited), a WidgetKit desktop widget, a real icon | Ready to share as an MIT release |
+| **M4: Icon** | The app icon: a glass orb with blue liquid, drawn by `scripts/make-icon.swift` | Done |
 
-Possibly later, but not committed: power draw in watts.
+**Dropped after M3:** GPU %, notifications and a desktop widget. They don't add enough to justify the extra surface. The attention state in the menu bar already covers what notifications would have said.
+
+Possibly later, but not committed: power draw in watts, a layered Liquid Glass version of the icon made in Icon Composer, and a signed, notarized release (§9).
 
 **Battery is out of scope.** macOS already shows it, and people who want more detail use a dedicated battery app (AlDente, coconutBattery and so on). Orb won't compete with them.
 
@@ -109,7 +111,7 @@ That's the whole list. Thresholds are fixed and tuned by hand, not configurable,
 
 ### 4.5 App icon
 
-A glass sphere on a pale blue-grey squircle, with blue liquid inside and a white specular highlight, built as a layered Liquid Glass icon in Icon Composer (background, sphere, liquid and highlight as separate layers so macOS can render the light, dark and tinted variants). The menu bar glyph is the same orb drawn as a line, so the two read as one brand.
+A glass sphere on a pale blue-grey squircle, with blue liquid inside and a white specular highlight, drawn in code by `scripts/make-icon.swift` into the asset catalog. A layered Liquid Glass version (Icon Composer, so macOS can render dark and tinted variants) is a possible later step. The menu bar glyph is the same orb drawn as a line, so the two read as one brand.
 
 ## 5. Data sources
 

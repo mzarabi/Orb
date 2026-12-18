@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="Orb/Resources/Assets.xcassets/AppIcon.appiconset/icon_256x256@1x.png" width="128" height="128" alt="Orb icon">
+</p>
+
 <h1 align="center">Orb</h1>
 
 <p align="center">
@@ -17,6 +21,8 @@ Early days. See [PLAN.md](PLAN.md) for what Orb is, what it deliberately isn't, 
 make run       # build and launch
 make test      # unit tests
 make install   # release build into /Applications
+make perf      # CPU and memory of the running app
+swift scripts/make-icon.swift   # redraw the app icon
 ```
 
 Needs Xcode 26 and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).

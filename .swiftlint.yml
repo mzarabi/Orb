@@ -1,6 +1,7 @@
 included:
   - Orb
   - OrbTests
+  - scripts
 
 # The default rule set is kept, with the rules that fight this codebase's style relaxed.
 disabled_rules:
@@ -24,6 +25,7 @@ custom_rules:
     regex: '^\s*print\('
     message: "Use os.Logger (or remove) instead of print."
     severity: error
+    excluded: "scripts"
 
 line_length:
   warning: 180

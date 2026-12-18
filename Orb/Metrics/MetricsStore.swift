@@ -16,6 +16,8 @@ final class MetricsStore {
     private(set) var disk: DiskUsage?
     private(set) var diskActivity: DiskActivity?
     private(set) var attention: Attention?
+    /// Every app and process, while a CPU or Memory page is open; nil until the first read.
+    var processes: [ProcessEntry]?
     private var attentionMonitor = AttentionMonitor()
 
     private(set) var cpuHistory = RingBuffer<Double>(capacity: historyLength)

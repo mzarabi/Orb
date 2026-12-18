@@ -13,6 +13,19 @@ final class Sampler {
 
     var popoverOpen = false { didSet { if popoverOpen != oldValue { restart() } } }
 
+    /// The popover page being shown, nil for the overview. The CPU and Memory pages list
+    /// processes, which costs a `ps` run, so it's only done while one of them is open.
+    var page: MetricKind? {
+        didSet {
+            guard page != oldValue else { return }
+            if !showsProcesses { store.processes = nil }
+            refreshProcesses()
+        }
+    }
+    private var processTask: Task<Void, Never>?
+    private var lastProcessRead: ContinuousClock.Instant?
+    private var showsProcesses: Bool { popoverOpen && (page == .cpu || page == .memory) }
+
     init(store: MetricsStore, preferences: Preferences) {
         self.store = store
         self.preferences = preferences
@@ -76,5 +89,19 @@ final class Sampler {
         guard !Task.isCancelled else { return }
         lastSample = .now
         store.apply(snapshot)
+        refreshProcesses()
+    }
+
+    /// Lists processes at most every 2 s, never two runs at once.
+    private func refreshProcesses() {
+        guard showsProcesses, processTask == nil else { return }
+        if let last = lastProcessRead, ContinuousClock.now - last < .milliseconds(1900) { return }
+        lastProcessRead = .now
+        processTask = Task { [weak self] in
+            let entries = await ProcessReader.read()
+            guard let self else { return }
+            processTask = nil
+            if showsProcesses, let entries { store.processes = entries }
+        }
     }
 }

@@ -74,6 +74,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
 
     func popoverDidClose(_ notification: Notification) {
         model.sampler.popoverOpen = false
+        model.sampler.page = nil
         popover.contentViewController = nil
     }
 }

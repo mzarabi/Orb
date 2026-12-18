@@ -13,7 +13,7 @@ iStat Menus and exelban/stats are powerful, but they're built like instrument pa
 Design principles, in priority order:
 
 1. **Calm by default.** Most of the time Orb should look like nothing is happening, because nothing is. Show detail only when something needs attention or when you ask for it.
-2. **One glance, one answer.** The menu bar item shows a single, legible signal. The popover answers the follow-up ("what's using it?") in one screen with no scrolling or tabs.
+2. **One glance, one answer.** The menu bar item shows a single, legible signal. The popover answers the follow-up ("what's using it?"): an overview you take in at a glance, and one click for the detail.
 3. **Opinionated over configurable.** Good defaults, plus a Settings window small enough to see at once. Each new setting has to justify its existence.
 4. **Native and light.** SwiftUI with Liquid Glass on macOS 26, system typography, SF Symbols. A stats app that uses noticeable CPU defeats its own purpose (see §7).
 
@@ -63,28 +63,27 @@ Rules:
 
 ### 4.2 Popover
 
-One screen, fixed width (~300 pt), no tabs or scrolling:
+Two levels, fixed width (320 pt). Decided after M2: five rows that each had a graph had started to feel cluttered, and tabs would hide the overview behind clicks.
 
 ```
-┌───────────────────────────────────┐
-│  MacBook Pro · up 3d 4h           │  ← quiet header
-│                                   │
-│  CPU          23%   ▁▂▂▃▅▃▂▁▂▃    │  ← one row per metric:
-│  Memory       61%   ▃▃▃▃▄▄▄▄▄▄    │     label · value · 60 s sparkline
-│  Network   ↓1.2M ↑40K  ▁▁▅▂▁▁▁    │
-│  Temperature  48°   normal        │  (M2)
-│                                   │
-│  ─────────────────────────────    │
-│  Using the most (M3)              │
-│  Xcode            41%   2.1 GB    │
-│  Safari           12%   1.4 GB    │
-│                                   │
-│                        ⚙︎  ⏻      │  ← settings, quit
-└───────────────────────────────────┘
+Overview                                Detail (slides in from the right)
+┌───────────────────────────────────┐   ┌───────────────────────────────────┐
+│  MacBook Pro          up 3d 4h    │   │  ‹ Overview                       │
+│                                   │   │  CPU                              │
+│  CPU          23%              ›  │   │  23%                              │
+│  Memory       61%              ›  │   │  ▁▂▂▃▅▃▂▁▂▃▅▆▅▃▂▁▂▃▂▁  (5 min)    │
+│  Temperature  48°  Normal      ›  │   │  User 15%  System 8%  Idle 77%    │
+│  Network      ↓1.2M ↑40K       ›  │   │                                   │
+│  Disk         412 GB free      ›  │   │  Using the most                   │
+│                                   │   │  ▣ Xcode                     6%   │
+│                        ⚙︎  ⏻      │   │  ▣ Safari                    2%   │
+└───────────────────────────────────┘   │  Open Activity Monitor            │
+                                        └───────────────────────────────────┘
 ```
 
-- Clicking a row expands it in place to a 5-minute view with 2–3 secondary numbers (for example memory: app, wired, compressed, swap). Only one row is expanded at a time.
-- Rows for hardware or readings that aren't available are hidden rather than shown as "N/A".
+- The overview is a quiet list: label and value only, no graphs. A value takes the attention color when it's the reason the orb is orange or red.
+- A detail page has the big value, a graph of the recent history, the secondary numbers and, for CPU and Memory, the five apps using the most. The left arrow key or "‹ Overview" goes back.
+- Readings that aren't available are shown as "–", or, for temperature, as the thermal state.
 
 ### 4.3 Visual language
 
@@ -123,7 +122,7 @@ Everything in M1 uses public, documented APIs. Anything private is isolated behi
 | Disk | `URLResourceValues.volumeAvailableCapacityForImportantUsage`; activity from IOKit `IOBlockStorageDriver` statistics | Public | Use "important usage" capacity to match what Finder shows. |
 | Temperature | `ProcessInfo.thermalState` (public) as the *signal*; the actual °C from SMC keys via the `AppleSMC` user client | °C is **private** | thermalState alone drives the attention state. The °C reader finds the core sensors once at startup (`Tp*`, `Te*` and `Tf0*` keys of type `flt `, read between 10 and 110 °C) and reports their average and hottest. See the note below. |
 | GPU % | IORegistry `IOAccelerator` → `PerformanceStatistics["Device Utilization %"]` | Undocumented but stable | M4. |
-| Top processes | `proc_listallpids` + `proc_pid_rusage(RUSAGE_INFO_V4)`, CPU time deltas | Public (libproc) | M3. Sample only while the popover is open. **Unverified:** an unprivileged app may get `EPERM` for root-owned processes (WindowServer, kernel_task, mds_stores), which are often the real culprits. Check what's visible and how exelban/stats handles it before committing to M3's design. |
+| Top processes | `/bin/ps -A -ww -o pid,%cpu,rss,comm` | Public (a system tool) | Checked at M3: `proc_pid_rusage` fails with `EPERM` for all 183 root processes and for system users' processes such as WindowServer, which are often the culprits. `ps` is setuid root and sees them all. One run costs about 30 ms, so it runs every 2 s and only while the CPU or Memory page is open. Helpers are summed into their outermost `.app`, and CPU is shown as a share of the whole machine so it matches the CPU figure. `ps`'s `%cpu` is a decaying average rather than an instant reading. kernel_task (pid 0) isn't listed by `ps` at all. |
 | Power draw (later) | `IOReport` energy channels | **Private** | Not committed. |
 
 **Before writing any private-API reader, read how exelban/stats (MIT) does it.** It's the reference for the Apple Silicon temperature sensors and the GPU readers. Credit it in the README for anything adapted.
@@ -205,8 +204,8 @@ Orb only meets the budget. The other two modes change the image on almost every 
 | Sensor names differ between M-series generations | Discover SMC keys by prefix instead of hard-coding names, and drop implausible readings. A live test (`LiveM2ReaderTests`) fails if no sensors are found; run it on every chip available |
 | Counter wraparound and resets (sleep, interface changes) | 64-bit counters; treat negative deltas as a reset and skip that sample |
 | The app itself shows up in CPU usage | The §7 budget, and `make perf` |
-| Top processes miss root-owned processes | Verify early (§5). Fallback: show what's visible and label it "your apps", or parse `top`'s output, which sees everything |
-| Scope creep toward "just one more metric" | §2 non-goals; a new metric has to fit the single-screen popover |
+| Top processes miss root-owned processes | Resolved: read `ps`, which is setuid root (§5). If Apple ever restricts it, fall back to `proc_pid_rusage` and label the list "Your apps" |
+| Scope creep toward "just one more metric" | §2 non-goals; a new metric needs a line in the overview that earns its place |
 
 ## 11. Next steps
 

@@ -63,5 +63,35 @@ extension SettingsItem {
         subtitle: "How often the menu bar updates. With the popover open, it's always once a second.",
         keywords: "relaxed normal live interval refresh rate seconds battery")
 
-    static let all: [SettingsItem] = [launchAtLogin, displayMode, metric, updateSpeed]
+    static let networkUnit = SettingsItem(
+        tab: .menuBar, section: "Network", title: "Units",
+        subtitle: "How network speeds are shown, in the menu bar and in the popover.",
+        keywords: "bytes bits megabits mbps speed download upload")
+
+    static let alertsCPU = SettingsItem(
+        tab: .menuBar, section: "Alerts", title: "Busy CPU",
+        subtitle: "Turn the orb orange when the CPU stays busy for ten seconds.",
+        keywords: "processor warning notify attention")
+    static let cpuSensitivity = SettingsItem(
+        tab: .menuBar, section: "Alerts", title: "CPU sensitivity",
+        subtitle: "How busy the CPU has to stay before the orb reacts.",
+        keywords: "threshold percent load")
+    static let alertsMemory = SettingsItem(
+        tab: .menuBar, section: "Alerts", title: "Memory pressure",
+        subtitle: "Turn the orb orange or red when the system is short on memory.",
+        keywords: "ram warning notify attention")
+    static let alertsThermal = SettingsItem(
+        tab: .menuBar, section: "Alerts", title: "Running hot",
+        subtitle: "Turn the orb orange or red when the Mac is getting too hot.",
+        keywords: "temperature thermal heat warning notify attention")
+
+    static let appCount = SettingsItem(
+        tab: .general, section: "Popover", title: "Apps listed",
+        subtitle: "How many apps the CPU and Memory pages list.",
+        keywords: "processes top using most number")
+
+    static let all: [SettingsItem] = [
+        launchAtLogin, displayMode, metric, updateSpeed, networkUnit,
+        alertsCPU, cpuSensitivity, alertsMemory, alertsThermal, appCount,
+    ]
 }

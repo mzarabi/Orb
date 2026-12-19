@@ -7,9 +7,10 @@ nonisolated enum Format {
         "\(Int((min(max(fraction, 0), 1) * 100).rounded()))%"
     }
 
-    /// Bytes per second in at most four characters, using decimal units: "0K", "8.4K", "340K", "1.2M", "12G".
-    static func compactRate(_ bytesPerSecond: Double) -> String {
-        var value = max(bytesPerSecond, 0) / 1000
+    /// Bytes (or bits) per second in at most four characters, using decimal units: "0K", "8.4K",
+    /// "340K", "1.2M", "12G".
+    static func compactRate(_ bytesPerSecond: Double, unit: NetworkUnit = .bytes) -> String {
+        var value = max(bytesPerSecond, 0) * (unit == .bits ? 8 : 1) / 1000
         for unit in ["K", "M", "G"] {
             if value < 9.95 { return value < 0.05 ? "0\(unit)" : String(format: "%.1f%@", value, unit) }
             if value < 999.5 { return "\(Int(value.rounded()))\(unit)" }
@@ -18,10 +19,10 @@ nonisolated enum Format {
         return "\(Int(value.rounded()))T"
     }
 
-    /// Bytes per second for the popover, with the unit spelled out: "1.2 MB/s".
-    static func rate(_ bytesPerSecond: Double) -> String {
-        let compact = compactRate(bytesPerSecond)
-        return "\(compact.dropLast()) \(compact.last!)B/s"
+    /// Bytes (or bits) per second for the popover, with the unit spelled out: "1.2 MB/s", "9.9 Mb/s".
+    static func rate(_ bytesPerSecond: Double, unit: NetworkUnit = .bytes) -> String {
+        let compact = compactRate(bytesPerSecond, unit: unit)
+        return "\(compact.dropLast()) \(compact.last!)\(unit == .bits ? "b" : "B")/s"
     }
 
     static func degrees(_ celsius: Double) -> String {

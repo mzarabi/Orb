@@ -33,7 +33,7 @@ struct MenuBarState: Equatable {
             sparkCeiling = 100
             sparkBottom = 30
         case .network, .disk:
-            text = store.smoothedDown.map { "↓" + Format.compactRate($0) } ?? "–"
+            text = store.smoothedDown.map { "↓" + Format.compactRate($0, unit: store.networkUnit) } ?? "–"
             spark = store.downHistory.suffix(MetricsStore.sparkLength)
             sparkCeiling = nil
         }

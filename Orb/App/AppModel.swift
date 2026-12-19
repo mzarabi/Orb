@@ -10,6 +10,18 @@ final class AppModel {
 
     init() {
         sampler = Sampler(store: store, preferences: preferences)
+        syncStore()
+    }
+
+    /// Copies the settings the store needs, and again whenever one of them changes.
+    private func syncStore() {
+        withObservationTracking {
+            store.networkUnit = preferences.networkUnit
+            store.attentionConfig = preferences.attentionConfig
+            store.appCount = preferences.appCount
+        } onChange: { [weak self] in
+            Task { @MainActor in self?.syncStore() }
+        }
     }
 
     func start() {

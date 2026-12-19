@@ -17,18 +17,29 @@ nonisolated struct Attention: Sendable, Equatable {
     var severity: Severity
 }
 
-/// Decides when Orb should ask for attention. Thresholds are fixed, and CPU uses
-/// hysteresis so a load hovering around the line doesn't make the orb flicker.
+/// What Orb asks for attention about. The defaults are what it does out of the box.
+nonisolated struct AttentionConfig: Sendable, Equatable {
+    /// The CPU load that has to be sustained before the orb reacts.
+    var cpuEnter = 0.85
+    var cpu = true
+    var memory = true
+    var thermal = true
+
+    /// It has to drop 10 points below `cpuEnter` before the orb calms down again.
+    var cpuExit: Double { cpuEnter - 0.10 }
+}
+
+/// Decides when Orb should ask for attention. CPU uses hysteresis so a load hovering around
+/// the line doesn't make the orb flicker.
 nonisolated struct AttentionMonitor {
     static let cpuWindow: Double = 10
-    static let cpuEnter = 0.85
-    static let cpuExit = 0.75
 
     private var cpuSamples: [(time: Double, load: Double)] = []
     private var cpuBusy = false
 
     /// `time` is in seconds on any steadily increasing clock.
-    mutating func update(time: Double, cpu: Double?, pressure: MemoryPressure?, thermal: ProcessInfo.ThermalState) -> Attention? {
+    mutating func update(time: Double, cpu: Double?, pressure: MemoryPressure?, thermal: ProcessInfo.ThermalState,
+                         config: AttentionConfig = AttentionConfig()) -> Attention? {
         if let cpu { cpuSamples.append((time, cpu)) }
         cpuSamples.removeAll { time - $0.time > Self.cpuWindow }
 
@@ -36,18 +47,18 @@ nonisolated struct AttentionMonitor {
             let average = cpuSamples.map(\.load).reduce(0, +) / Double(cpuSamples.count)
             // "Sustained" means the samples cover most of the window, not one busy tick.
             let sustained = time - first.time >= Self.cpuWindow * 0.8
-            if cpuBusy, average < Self.cpuExit { cpuBusy = false }
-            if !cpuBusy, sustained, average >= Self.cpuEnter { cpuBusy = true }
+            if cpuBusy, average < config.cpuExit { cpuBusy = false }
+            if !cpuBusy, sustained, average >= config.cpuEnter { cpuBusy = true }
         }
 
         var candidates: [Attention] = []
-        if cpuBusy { candidates.append(Attention(reason: .cpu, severity: .warning)) }
-        switch pressure {
+        if cpuBusy, config.cpu { candidates.append(Attention(reason: .cpu, severity: .warning)) }
+        switch config.memory ? pressure : nil {
         case .warning: candidates.append(Attention(reason: .memory, severity: .warning))
         case .critical: candidates.append(Attention(reason: .memory, severity: .critical))
         default: break
         }
-        switch thermal {
+        switch config.thermal ? thermal : .nominal {
         case .serious: candidates.append(Attention(reason: .thermal, severity: .warning))
         case .critical: candidates.append(Attention(reason: .thermal, severity: .critical))
         default: break

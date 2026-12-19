@@ -106,7 +106,7 @@ struct SettingsRootView: View {
     @ViewBuilder
     private var detail: some View {
         switch navigation.selection {
-        case .general: GeneralSettingsView()
+        case .general: GeneralSettingsView(preferences: preferences)
         case .menuBar: MenuBarSettingsView(preferences: preferences)
         case .about: AboutSettingsView()
         }

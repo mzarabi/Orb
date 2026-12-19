@@ -19,6 +19,10 @@ final class MetricsStore {
     /// Every app and process, while a CPU or Memory page is open; nil until the first read.
     var processes: [ProcessEntry]?
     private var attentionMonitor = AttentionMonitor()
+    /// Settings that change how readings are shown or judged; `AppModel` keeps them current.
+    var networkUnit = NetworkUnit.bytes
+    var attentionConfig = AttentionConfig()
+    var appCount = 5
 
     private(set) var cpuHistory = History(capacity: historyLength)
     private(set) var memoryHistory = History(capacity: historyLength)
@@ -53,7 +57,8 @@ final class MetricsStore {
             diskHistory.append(activity.total, at: time)
         }
         let attention = attentionMonitor.update(time: time, cpu: snapshot.cpu?.total,
-                                                pressure: snapshot.memory?.pressure, thermal: snapshot.thermalState)
+                                                pressure: snapshot.memory?.pressure, thermal: snapshot.thermalState,
+                                                config: attentionConfig)
         if attention != self.attention { self.attention = attention }
     }
 

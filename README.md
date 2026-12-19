@@ -30,7 +30,7 @@ Click the orb and a popover opens with one sentence ("All good", "CPU is busy", 
 Most stats apps are instrument panels: dozens of modules and walls of numbers. Orb stays monochrome and quiet like every other menu bar icon, and only takes on color when something actually needs your attention.
 
 **Is my Mac OK?**
-The orb turns orange or red when the CPU stays above 85% for ten seconds, memory comes under pressure, or the Mac starts running hot. A short label says which, and the popover's sentence takes you straight to the cause.
+The orb turns orange or red when the CPU stays above 85% for ten seconds (adjustable), memory comes under pressure, or the Mac starts running hot. A short label says which, and the popover's sentence takes you straight to the cause.
 
 **What's using it?**
 The CPU and Memory pages list the five apps using the most, with their helper processes counted as the app (all of a browser's helpers show as the browser). System processes like WindowServer are included.
@@ -50,7 +50,7 @@ Built in Swift and SwiftUI for macOS 26. Orb needs no permissions, makes no netw
    make install          # builds a Release copy into /Applications and launches it
    ```
 2. **Look at the menu bar.** The orb is there. Click it.
-3. **Make it yours** in Settings (right-click the menu bar item): what the menu bar shows, how often it updates, and whether Orb opens at login.
+3. **Make it yours** in Settings (right-click the menu bar item): what the menu bar shows, how often it updates, bytes or bits for network speeds, which alerts are on and how sensitive the CPU one is, how many apps the CPU and Memory pages list, and whether Orb opens at login.
 
 ## What it shows
 

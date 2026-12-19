@@ -18,7 +18,7 @@ struct DetailPage: View {
             hero
             graphCard
             if kind == .cpu || kind == .memory {
-                TopApps(kind: kind, entries: store.processes)
+                TopApps(kind: kind, entries: store.processes, count: store.appCount)
             }
         }
     }
@@ -64,7 +64,7 @@ struct DetailPage: View {
     @ViewBuilder private var hero: some View {
         switch kind {
         case .network:
-            NetworkHero(rate: store.network)
+            NetworkHero(rate: store.network, unit: store.networkUnit)
         default:
             HStack(spacing: 18) {
                 SegmentRing(segments: segments, text: ringText, caption: ringCaption)
@@ -300,6 +300,7 @@ private struct KeyRow: View {
 /// instead of a ring, colored like their lines in the graph.
 private struct NetworkHero: View {
     let rate: NetworkRate?
+    let unit: NetworkUnit
 
     var body: some View {
         HStack(spacing: 10) {
@@ -316,7 +317,7 @@ private struct NetworkHero: View {
             }
             .font(.callout)
             .foregroundStyle(.secondary)
-            Text(value.map(Format.rate) ?? "–")
+            Text(value.map { Format.rate($0, unit: unit) } ?? "–")
                 .font(.system(size: 20, weight: .semibold))
                 .monospacedDigit()
                 .contentTransition(.numericText())
@@ -359,13 +360,13 @@ private struct AreaGraph: View {
 
 // MARK: - Apps
 
-/// The five apps using the most CPU or memory, each with a bar showing its share relative to
+/// The apps using the most CPU or memory, each with a bar showing its share relative to
 /// the top one.
 private struct TopApps: View {
     let kind: MetricKind
     let entries: [ProcessEntry]?
+    let count: Int
 
-    private static let count = 5
     private static let placeholder = ProcessEntry(id: "", name: "Loading apps", isApp: false, cpu: 0, memory: 0)
 
     var body: some View {
@@ -373,11 +374,11 @@ private struct TopApps: View {
             Text("Using the most")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            let top = entries.map { ProcessReader.top($0, by: kind, count: Self.count) } ?? []
+            let top = entries.map { ProcessReader.top($0, by: kind, count: count) } ?? []
             let largest = top.first.map(value) ?? 1
-            // Always five rows, so the card keeps its height while the list loads (the first
+            // Always `count` rows, so the card keeps its height while the list loads (the first
             // `ps` run lands just after the page opens) and when fewer apps are running.
-            ForEach(0..<Self.count, id: \.self) { index in
+            ForEach(0..<count, id: \.self) { index in
                 if index < top.count {
                     let entry = top[index]
                     AppRow(entry: entry, share: largest > 0 ? value(entry) / largest : 0,

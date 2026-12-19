@@ -2,6 +2,7 @@ import ServiceManagement
 import SwiftUI
 
 struct GeneralSettingsView: View {
+    @Bindable var preferences: Preferences
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginItemError: String?
 
@@ -11,6 +12,16 @@ struct GeneralSettingsView: View {
                 SettingsRow(.launchAtLogin, subtitle: loginItemError) {
                     SettingsSwitch(isOn: $launchAtLogin)
                         .onChange(of: launchAtLogin) { _, enabled in setLaunchAtLogin(enabled) }
+                }
+            }
+
+            SettingsSection(title: "Popover") {
+                SettingsRow(.appCount) {
+                    Picker("", selection: $preferences.appCount) {
+                        ForEach(Preferences.appCounts, id: \.self) { Text("\($0) apps").tag($0) }
+                    }
+                    .labelsHidden()
+                    .settingsMenu()
                 }
             }
         }

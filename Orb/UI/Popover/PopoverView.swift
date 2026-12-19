@@ -173,8 +173,8 @@ extension MetricsStore {
                           subvalue: temperature == nil ? nil : thermalState.title,
                           tint: tint(for: .thermal))
         case .network:
-            MetricSummary(value: network.map { "↓" + Format.compactRate($0.down) } ?? "–",
-                          subvalue: network.map { "↑" + Format.compactRate($0.up) })
+            MetricSummary(value: network.map { "↓" + Format.compactRate($0.down, unit: self.networkUnit) } ?? "–",
+                          subvalue: network.map { "↑" + Format.compactRate($0.up, unit: self.networkUnit) })
         case .disk:
             MetricSummary(value: disk.map { Format.diskBytes($0.free) } ?? "–", subvalue: disk == nil ? nil : "free")
         }

@@ -25,6 +25,12 @@ struct FormatTests {
 
     @Test func rateSpellsOutUnit() {
         #expect(Format.rate(1_234_567) == "1.2 MB/s")
+        #expect(Format.rate(1_234_567, unit: .bits) == "9.9 Mb/s")
+    }
+
+    @Test(arguments: [(0.0, "0K"), (1_000.0, "8.0K"), (125_000.0, "1.0M"), (12_500_000.0, "100M"), (2.5e9, "20G")])
+    func compactRateInBits(bytesPerSecond: Double, expected: String) {
+        #expect(Format.compactRate(bytesPerSecond, unit: .bits) == expected)
     }
 
     @Test(arguments: [(UInt64(512 * 1_048_576), "512 MB"), (UInt64(2_254_857_830), "2.1 GB"), (UInt64(17_179_869_184), "16 GB")])

@@ -52,6 +52,38 @@ enum UpdateSpeed: String, CaseIterable, Identifiable {
     }
 }
 
+enum NetworkUnit: String, CaseIterable, Identifiable {
+    case bytes, bits
+    var id: Self { self }
+    var title: String {
+        switch self {
+        case .bytes: "Bytes per second (MB/s)"
+        case .bits: "Bits per second (Mb/s)"
+        }
+    }
+}
+
+/// How busy the CPU has to stay before the orb asks for attention.
+enum CPUSensitivity: String, CaseIterable, Identifiable {
+    case relaxed, normal, sensitive
+    var id: Self { self }
+    var title: String {
+        switch self {
+        case .relaxed: "Relaxed · above 95%"
+        case .normal: "Normal · above 85%"
+        case .sensitive: "Sensitive · above 75%"
+        }
+    }
+
+    var threshold: Double {
+        switch self {
+        case .relaxed: 0.95
+        case .normal: 0.85
+        case .sensitive: 0.75
+        }
+    }
+}
+
 @Observable
 final class Preferences {
     private let defaults: UserDefaults
@@ -59,11 +91,31 @@ final class Preferences {
     var displayMode: DisplayMode { didSet { defaults.set(displayMode.rawValue, forKey: "displayMode") } }
     var metric: MetricKind { didSet { defaults.set(metric.rawValue, forKey: "metric") } }
     var speed: UpdateSpeed { didSet { defaults.set(speed.rawValue, forKey: "speed") } }
+    var networkUnit: NetworkUnit { didSet { defaults.set(networkUnit.rawValue, forKey: "networkUnit") } }
+    var cpuSensitivity: CPUSensitivity { didSet { defaults.set(cpuSensitivity.rawValue, forKey: "cpuSensitivity") } }
+    var alertsCPU: Bool { didSet { defaults.set(alertsCPU, forKey: "alertsCPU") } }
+    var alertsMemory: Bool { didSet { defaults.set(alertsMemory, forKey: "alertsMemory") } }
+    var alertsThermal: Bool { didSet { defaults.set(alertsThermal, forKey: "alertsThermal") } }
+    /// How many apps the CPU and Memory pages list.
+    var appCount: Int { didSet { defaults.set(appCount, forKey: "appCount") } }
+
+    static let appCounts = [3, 5, 10]
+
+    var attentionConfig: AttentionConfig {
+        AttentionConfig(cpuEnter: cpuSensitivity.threshold, cpu: alertsCPU, memory: alertsMemory, thermal: alertsThermal)
+    }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         displayMode = defaults.string(forKey: "displayMode").flatMap(DisplayMode.init) ?? .glyph
         metric = defaults.string(forKey: "metric").flatMap(MetricKind.init).flatMap { MetricKind.menuBarCases.contains($0) ? $0 : nil } ?? .cpu
         speed = defaults.string(forKey: "speed").flatMap(UpdateSpeed.init) ?? .normal
+        networkUnit = defaults.string(forKey: "networkUnit").flatMap(NetworkUnit.init) ?? .bytes
+        cpuSensitivity = defaults.string(forKey: "cpuSensitivity").flatMap(CPUSensitivity.init) ?? .normal
+        alertsCPU = defaults.object(forKey: "alertsCPU") as? Bool ?? true
+        alertsMemory = defaults.object(forKey: "alertsMemory") as? Bool ?? true
+        alertsThermal = defaults.object(forKey: "alertsThermal") as? Bool ?? true
+        let count = defaults.integer(forKey: "appCount")
+        appCount = Self.appCounts.contains(count) ? count : 5
     }
 }

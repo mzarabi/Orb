@@ -97,4 +97,31 @@ struct TemperatureTests {
         #expect(Format.span(44.6) == "last 45 s")
         #expect(Format.span(130) == "last 2 min")
     }
+
+    private func busy(_ load: Double, config: AttentionConfig) -> Attention? {
+        var monitor = AttentionMonitor()
+        var result: Attention?
+        for index in 0..<6 {
+            result = monitor.update(time: Double(index) * 2, cpu: load, pressure: .normal, thermal: .nominal, config: config)
+        }
+        return result
+    }
+
+    @Test func relaxedSensitivityIgnoresNinetyPercent() {
+        #expect(busy(0.9, config: AttentionConfig(cpuEnter: 0.95)) == nil)
+    }
+
+    @Test func sensitiveSensitivityReactsAtEightyPercent() {
+        #expect(busy(0.8, config: AttentionConfig(cpuEnter: 0.75)) == Attention(reason: .cpu, severity: .warning))
+    }
+
+    @Test func disabledKindsStaySilent() {
+        var monitor = AttentionMonitor()
+        let config = AttentionConfig(cpu: false, memory: false, thermal: false)
+        var result: Attention?
+        for index in 0..<6 {
+            result = monitor.update(time: Double(index) * 2, cpu: 1, pressure: .critical, thermal: .critical, config: config)
+        }
+        #expect(result == nil)
+    }
 }

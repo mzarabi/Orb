@@ -10,7 +10,7 @@ struct Overview: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            StatusHeader(store: store, open: open)
+            StatusHeader(store: store, open: open, openSettings: model.openSettingsFromPopover)
             HStack(spacing: 0) {
                 ForEach([MetricKind.cpu, .memory, .temperature]) { kind in
                     RingGauge(kind: kind, reading: store.ringReading(for: kind)) { open(kind) }
@@ -30,6 +30,7 @@ struct Overview: View {
 private struct StatusHeader: View {
     let store: MetricsStore
     let open: (MetricKind) -> Void
+    let openSettings: () -> Void
 
     var body: some View {
         HStack(spacing: 14) {
@@ -59,7 +60,20 @@ private struct StatusHeader: View {
                 }
             }
             .font(.title3.weight(.semibold))
+            .padding(.trailing, 20)
             Spacer(minLength: 0)
+        }
+        .overlay(alignment: .topTrailing) {
+            Button(action: openSettings) {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 24, height: 24)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .help("Settings")
+            .accessibilityLabel("Settings")
         }
         .animation(.smooth, value: store.attention)
     }

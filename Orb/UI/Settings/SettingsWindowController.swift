@@ -27,13 +27,25 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("not used") }
 
-    func show(tab: SettingsTab? = nil) {
+    func show(tab: SettingsTab? = nil, avoiding: NSRect? = nil) {
         if let tab { navigation.selection = tab }
         guard let window else { return }
         if !window.isVisible { window.center() }
+        if let avoiding, window.frame.intersects(avoiding) { moveBeside(avoiding, window: window) }
         showWindow(nil)
         NSApp.activate()
         onVisibilityChange(true)
+    }
+
+    /// Puts the window to the left of `rect` (or to the right, if there's no room), level with
+    /// its top, so the popover stays visible next to it.
+    private func moveBeside(_ rect: NSRect, window: NSWindow) {
+        let gap: CGFloat = 16
+        let visible = (NSScreen.screens.first { $0.frame.intersects(rect) } ?? NSScreen.main)?.visibleFrame ?? .zero
+        var origin = NSPoint(x: rect.minX - gap - window.frame.width, y: rect.maxY - window.frame.height)
+        if origin.x < visible.minX { origin.x = min(rect.maxX + gap, visible.maxX - window.frame.width) }
+        origin.y = max(origin.y, visible.minY)
+        window.setFrameOrigin(origin)
     }
 
     func windowWillClose(_ notification: Notification) {

@@ -16,6 +16,7 @@ final class StatusItemController: NSObject {
     private var panel: OrbPanel?
     private var anchor: NSRect = .zero
     private var resignObserver: NSObjectProtocol?
+    private var deactivateObserver: NSObjectProtocol?
     private var closedAt: ContinuousClock.Instant?
     private var shrink: DispatchWorkItem?
 
@@ -29,7 +30,19 @@ final class StatusItemController: NSObject {
             button.imagePosition = .imageOnly
             button.setAccessibilityLabel("Orb")
         }
+        model.openSettingsFromPopover = { [weak self] in self?.openSettingsBesidePopover() }
+        model.onSettingsClose = { [weak self] in self?.close() }
         render()
+    }
+
+    /// Opens Settings next to the card, and leaves the card open so changes show as they're made.
+    private func openSettingsBesidePopover() {
+        var card: NSRect?
+        if let frame = panel?.frame {
+            card = NSRect(x: frame.minX + Self.margin, y: frame.minY + Self.margin,
+                          width: frame.width - Self.margin * 2, height: frame.height - Self.margin)
+        }
+        model.showSettings(avoiding: card)
     }
 
     private func render() {
@@ -73,7 +86,7 @@ final class StatusItemController: NSObject {
 
     private func showMenu() {
         guard let button = item.button else { return }
-        close()
+        self.close()
         let menu = NSMenu()
         let settings = NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
         settings.target = self
@@ -93,7 +106,7 @@ final class StatusItemController: NSObject {
 
     private func toggle() {
         if panel != nil {
-            close()
+            self.close()
             return
         }
         // The click on the item that made the panel lose focus already closed it.
@@ -123,7 +136,24 @@ final class StatusItemController: NSObject {
         resignObserver = NotificationCenter.default.addObserver(
             forName: NSWindow.didResignKeyNotification, object: panel, queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.close() }
+            // Settings opened from the card takes focus without closing it. Anything else that
+            // takes focus (another window, the desktop) does close it.
+            DispatchQueue.main.async { [weak self] in
+                MainActor.assumeIsolated {
+                    guard let self, let open = self.panel, !open.isKeyWindow else { return }
+                    if let settings = self.model.settingsWindow, settings.isKeyWindow, settings.isVisible { return }
+                    self.close()
+                }
+            }
+        }
+        deactivateObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didResignActiveNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            // Switching the Dock icon on for Settings briefly deactivates the app, so look again
+            // once it has settled.
+            DispatchQueue.main.async { [weak self] in
+                MainActor.assumeIsolated { if !NSApp.isActive { self?.close() } }
+            }
         }
         model.sampler.popoverOpen = true
         button.highlight(true)
@@ -143,6 +173,8 @@ final class StatusItemController: NSObject {
         shrink?.cancel()
         if let resignObserver { NotificationCenter.default.removeObserver(resignObserver) }
         resignObserver = nil
+        if let deactivateObserver { NotificationCenter.default.removeObserver(deactivateObserver) }
+        deactivateObserver = nil
         item.button?.highlight(false)
         model.sampler.popoverOpen = false
         model.sampler.page = nil

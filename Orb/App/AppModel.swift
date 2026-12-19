@@ -7,6 +7,12 @@ final class AppModel {
     private var statusItem: StatusItemController?
     private var settings: SettingsWindowController?
     private var settingsOpen = false
+    /// Set by the menu bar item: opens Settings beside the popover and keeps the popover open.
+    var openSettingsFromPopover: () -> Void = {}
+    /// Called when the Settings window closes.
+    var onSettingsClose: () -> Void = {}
+
+    var settingsWindow: NSWindow? { settings?.window }
 
     init() {
         sampler = Sampler(store: store, preferences: preferences)
@@ -31,10 +37,11 @@ final class AppModel {
         sampler.start()
     }
 
-    func showSettings(tab: SettingsTab? = nil) {
+    /// `avoiding` is a rect on screen (the popover's card) the window should not cover.
+    func showSettings(tab: SettingsTab? = nil, avoiding: NSRect? = nil) {
         let controller = settings ?? makeSettings()
         settings = controller
-        controller.show(tab: tab)
+        controller.show(tab: tab, avoiding: avoiding)
     }
 
     private func makeSettings() -> SettingsWindowController {
@@ -44,6 +51,7 @@ final class AppModel {
             settingsOpen = open
             applyDockVisibility()
             guard !open else { return }
+            onSettingsClose()
             // Let the window finish closing first. It may have been reopened by then.
             DispatchQueue.main.async { [weak self] in
                 guard let self, !settingsOpen else { return }

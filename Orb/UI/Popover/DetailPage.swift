@@ -177,7 +177,7 @@ struct DetailPage: View {
                 .frame(height: 54 + extraGraphHeight)
         }
         .padding(.top, 10)
-        .background(.primary.opacity(0.11), in: .rect(cornerRadius: 14))
+        .background(.primary.opacity(0.06), in: .rect(cornerRadius: 14))
         .clipShape(.rect(cornerRadius: 14))
     }
 
@@ -326,7 +326,7 @@ private struct NetworkHero: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.primary.opacity(0.11), in: .rect(cornerRadius: 14))
+        .background(.primary.opacity(0.06), in: .rect(cornerRadius: 14))
         .accessibilityElement(children: .combine)
     }
 }
@@ -395,7 +395,7 @@ private struct TopApps: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.primary.opacity(0.11), in: .rect(cornerRadius: 14))
+        .background(.primary.opacity(0.06), in: .rect(cornerRadius: 14))
     }
 
     private func value(_ entry: ProcessEntry) -> Double {

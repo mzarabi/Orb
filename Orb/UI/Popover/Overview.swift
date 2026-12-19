@@ -205,7 +205,7 @@ private struct Tile<Accessory: View>: View {
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, minHeight: 74, maxHeight: 74, alignment: .topLeading)
             .background(alignment: .bottom) { accessory }
-            .background(.primary.opacity(0.11), in: .rect(cornerRadius: 14))
+            .background(.primary.opacity(0.06), in: .rect(cornerRadius: 14))
             .clipShape(.rect(cornerRadius: 14))
             .contentShape(.rect(cornerRadius: 14))
         }

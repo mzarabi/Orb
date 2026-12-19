@@ -47,7 +47,7 @@ install: generate
 	@echo "Installed to /Applications/Orb.app"
 	@open /Applications/Orb.app
 
-# CPU and memory of the running app against the budget in PLAN.md. Use after make install.
+# CPU and memory of the running app against its budget (0.3% CPU, 40 MB). Use after make install.
 perf:
 	@scripts/perf.sh
 

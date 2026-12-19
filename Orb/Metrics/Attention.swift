@@ -17,7 +17,7 @@ nonisolated struct Attention: Sendable, Equatable {
     var severity: Severity
 }
 
-/// Decides when Orb should ask for attention. Thresholds are fixed (PLAN.md §4.1), and CPU uses
+/// Decides when Orb should ask for attention. Thresholds are fixed, and CPU uses
 /// hysteresis so a load hovering around the line doesn't make the orb flicker.
 nonisolated struct AttentionMonitor {
     static let cpuWindow: Double = 10

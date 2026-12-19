@@ -20,7 +20,7 @@ nonisolated struct Temperature: Sendable, Equatable {
     ///
     /// exelban/stats keeps per-chip key lists instead. Matching by prefix was chosen after a
     /// load test on an M3 Pro, where the `Tp`/`Te` keys tracked load (average 49 → 65 °C) and
-    /// the HID `PMU tdie` sensors barely moved. See PLAN.md §5.
+    /// the HID `PMU tdie` sensors barely moved.
     static func isCoreSensor(_ key: String) -> Bool {
         key.hasPrefix("Tp") || key.hasPrefix("Te") || key.hasPrefix("Tf0")
     }

@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Measures a running Orb against the budget in PLAN.md §7. It counts the CPU time Orb actually
+# Measures a running Orb against its budget (0.3% CPU idle, 40 MB). It counts the CPU time Orb actually
 # used over the window (more reliable than top's sampled percentages) and its memory footprint.
 # Start Orb first (make install) and leave the popover closed.
 pid=$(pgrep -x Orb) || { echo "Orb isn't running"; exit 1; }

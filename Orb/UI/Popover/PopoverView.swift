@@ -303,8 +303,6 @@ private struct CardBackground: ViewModifier {
         let shape = RoundedRectangle(cornerRadius: PopoverView.cornerRadius)
         switch style {
         case .glass:
-            content.glassEffect(.regular, in: shape)
-        case .clear:
             content.background {
                 ClearGlass(cornerRadius: PopoverView.cornerRadius, dim: tint, dark: scheme == .dark)
             }

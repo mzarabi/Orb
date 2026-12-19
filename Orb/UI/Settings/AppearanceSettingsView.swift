@@ -35,7 +35,7 @@ struct AppearanceSettingsView: View {
                         Text(Format.percent(preferences.glassTint))
                     }
                 }
-                .settingsEnabled(preferences.popoverBackground == .clear)
+                .settingsEnabled(preferences.popoverBackground == .glass)
             }
         }
     }

@@ -115,9 +115,9 @@ enum AlertPalette: String, CaseIterable, Identifiable {
 }
 
 enum PopoverBackground: String, CaseIterable, Identifiable {
-    case glass, clear, frosted, solid
+    case glass, frosted, solid
     var id: Self { self }
-    var title: String { self == .clear ? "Clear glass" : rawValue.capitalized }
+    var title: String { rawValue.capitalized }
 }
 
 @Observable
@@ -137,7 +137,7 @@ final class Preferences {
 
     var accent: AccentChoice { didSet { defaults.set(accent.rawValue, forKey: "accent") } }
     var alertPalette: AlertPalette { didSet { defaults.set(alertPalette.rawValue, forKey: "alertPalette") } }
-    /// How much the clear glass is darkened (or lightened, in light mode) behind the content.
+    /// How much the glass is darkened (or lightened, in light mode) behind the content.
     var glassTint: Double { didSet { defaults.set(glassTint, forKey: "glassTint") } }
     var popoverBackground: PopoverBackground { didSet { defaults.set(popoverBackground.rawValue, forKey: "popoverBackground") } }
 

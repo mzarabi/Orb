@@ -104,7 +104,7 @@ extension SettingsItem {
 
     static let glassTint = SettingsItem(
         tab: .appearance, section: "Popover", title: "Glass tint",
-        subtitle: "Dims the clear glass so text is easier to read.",
+        subtitle: "Dims the glass so text is easier to read.",
         keywords: "tint scrim dim contrast readable transparency")
 
     static let all: [SettingsItem] = [accent, glassTint, alertPalette, popoverBackground,

@@ -92,15 +92,17 @@ final class Sampler {
         refreshProcesses()
     }
 
-    /// Lists processes at most every 2 s, never two runs at once.
+    /// Lists processes at most every 2 s, never two runs at once. With no list to show yet it
+    /// reads at once, so a page opened right after another one isn't left waiting.
     private func refreshProcesses() {
         guard showsProcesses, processTask == nil else { return }
-        if let last = lastProcessRead, ContinuousClock.now - last < .milliseconds(1900) { return }
+        if store.processes != nil, let last = lastProcessRead, ContinuousClock.now - last < .milliseconds(1900) { return }
         lastProcessRead = .now
         processTask = Task { [weak self] in
             let entries = await ProcessReader.read()
             guard let self else { return }
             processTask = nil
+            if entries == nil { lastProcessRead = nil }
             if showsProcesses, let entries { store.processes = entries }
         }
     }

@@ -27,6 +27,7 @@ struct PopoverView: View {
     /// out, so it can fade rather than be removed.
     @State private var shownDetail: MetricKind?
     @State private var cardHeight: CGFloat?
+    @State private var shrinkTask: Task<Void, Never>?
     /// Each page's natural height, keyed by page (nil is the overview).
     @State private var heights: [MetricKind?: CGFloat] = [:]
     /// How much taller than its own content the card is for the shorter pages, which their
@@ -53,8 +54,8 @@ struct PopoverView: View {
                 .accessibilityHidden(page != nil)
             if let shownDetail {
                 DetailPage(kind: shownDetail, model: model, extraGraphHeight: graphExtra) { go(nil) }
-                    .id(shownDetail)
                     .modifier(PageHeight { report($0, for: shownDetail) })
+                    .id(shownDetail)
                     .environment(\.isSharedSource, page != nil)
                     .compositingGroup()
                     .opacity(page == nil ? 0 : 1)
@@ -86,7 +87,10 @@ struct PopoverView: View {
         let moving = target ?? page
         withAnimation(.spring(Self.moveSpring(for: moving))) {
             if let target {
-                if target != shownDetail { graphExtra = 0 }
+                if target != shownDetail {
+                    graphExtra = 0
+                    heights[target] = nil
+                }
                 shownDetail = target
             }
             page = target
@@ -102,6 +106,7 @@ struct PopoverView: View {
     /// Pages that are shorter than the overview keep its height, so the card doesn't resize
     /// for them. Only the page being shown (or the overview, which it follows) sets the height.
     private func report(_ height: CGFloat, for reporter: MetricKind?) {
+        guard height > 0, reporter == nil || reporter == shownDetail else { return }
         heights[reporter] = (height + Self.padding * 2).rounded()
         if let overview = heights[nil] {
             if let reporter {
@@ -118,15 +123,26 @@ struct PopoverView: View {
         setHeight(max(own, heights[nil] ?? 0))
     }
 
+    /// A shorter card waits for the page to fade first, and the wait can be cancelled: going
+    /// straight on to another tall page must not leave the card shrinking under it.
     private func setHeight(_ height: CGFloat) {
-        guard height != cardHeight else { return }
+        shrinkTask?.cancel()
+        shrinkTask = nil
         onHeightChange(height)
-        if cardHeight == nil {
+        guard height != cardHeight else { return }
+        guard let current = cardHeight else {
             cardHeight = height
-        } else {
-            let shrinking = height < (cardHeight ?? 0)
-            let spring = Animation.spring(Self.pageSpring)
-            withAnimation(shrinking ? spring.delay(0.14) : spring) { cardHeight = height }
+            return
+        }
+        let spring = Animation.spring(Self.pageSpring)
+        guard height < current else {
+            withAnimation(spring) { cardHeight = height }
+            return
+        }
+        shrinkTask = Task {
+            try? await Task.sleep(for: .milliseconds(140))
+            guard !Task.isCancelled else { return }
+            withAnimation(spring) { cardHeight = height }
         }
     }
 }

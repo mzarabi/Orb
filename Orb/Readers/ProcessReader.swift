@@ -36,6 +36,10 @@ nonisolated enum ProcessReader {
         process.standardOutput = pipe
         process.standardError = FileHandle.nullDevice
         do { try process.run() } catch { return nil }
+        // A stuck run would block every later one, so it's cut off.
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 3) {
+            if process.isRunning { process.terminate() }
+        }
         let data = pipe.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
         return process.terminationStatus == 0 ? String(decoding: data, as: UTF8.self) : nil

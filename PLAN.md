@@ -79,14 +79,14 @@ Overview                                Detail (slides in from the right)
 │   ╰───╯     ╰───╯     ╰───╯       │   │                                   │
 │    CPU     Memory     Temp        │   │  Using the most                   │
 │                                   │   │  ▣ Xcode                     6%   │
-│  Network          ↓1.2M ↑40K   ›  │   │  ▣ Safari                    2%   │
-│  Disk             412 GB free  ›  │   │  Open Activity Monitor            │
+│  ╭ Network ────╮ ╭ Disk ───────╮  │   │  ▣ Safari                    2%   │
+│  ╰ ↓1.2M ▁▃▂▅ ╯ ╰ 412 GB ▓▓▓░ ╯  │   │  Open Activity Monitor            │
 │                           ⚙︎  ⏻   │   └───────────────────────────────────┘
 └───────────────────────────────────┘
 ```
 
 - **Status.** A large glass orb filled to the current CPU load, and one sentence: "All good", or what needs attention ("CPU is busy", "Memory is tight", "Running hot"). When something's wrong the orb, the sentence and the matching ring take the attention color, and the sentence opens the page that explains it.
-- **Rings** for CPU, memory and temperature (30–100 °C, or the thermal state without sensors). **Lines** for network and disk.
+- **Rings** for CPU, memory and temperature (30–100 °C, or the thermal state without sensors). **Tiles** for network (with the last minute as a soft graph) and disk (with a bar showing how full it is).
 - Every ring and line opens its detail page: the big value, a graph of the recent history, the secondary numbers and, for CPU and Memory, the five apps using the most. The left arrow key or "‹ Overview" goes back. No hover hints, by choice.
 
 ### 4.3 Visual language

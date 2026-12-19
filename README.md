@@ -22,7 +22,7 @@
 ●  96%     orange or red, with a short label, only when something needs you
 ```
 
-Click the orb and a popover opens with one sentence ("All good", "CPU is busy", "Running hot"), rings for CPU, memory and temperature, and lines for network and disk. Click any of them for the details.
+Click the orb and a popover opens with one sentence ("All good", "CPU is busy", "Running hot"), rings for CPU, memory and temperature, and tiles for network and disk. Click any of them for the details.
 
 ## Why Orb
 
@@ -108,7 +108,7 @@ Orb/
   Metrics/      the metrics store, attention rules, number formatting, orb fill levels
   UI/
     MenuBar/    the status item and the AppKit-drawn menu bar image
-    Popover/    the overview (status, rings, lines) and the detail pages
+    Popover/    the overview (status, rings, tiles) and the detail pages
     Settings/   the sidebar Settings window: General, Menu Bar and About pages
 OrbTests/       Swift Testing tests for the readers' math, formatting, attention rules,
                 process grouping, and live reads of this Mac

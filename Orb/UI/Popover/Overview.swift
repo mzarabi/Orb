@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The first screen: how the Mac is doing in one sentence, rings for CPU, memory and
-/// temperature, and quiet lines for network and disk. Everything opens its detail page.
+/// temperature, and tiles for network and disk. Everything opens its detail page.
 struct Overview: View {
     let model: AppModel
     let open: (MetricKind) -> Void
@@ -17,12 +17,10 @@ struct Overview: View {
                         .frame(maxWidth: .infinity)
                 }
             }
-            VStack(spacing: 0) {
-                OverviewLine(kind: .network, summary: store.summary(for: .network)) { open(.network) }
-                Divider().opacity(0.5)
-                OverviewLine(kind: .disk, summary: store.summary(for: .disk)) { open(.disk) }
+            HStack(spacing: 10) {
+                NetworkTile(store: store) { open(.network) }
+                DiskTile(store: store) { open(.disk) }
             }
-            .padding(.horizontal, -6)
             HStack(spacing: 12) {
                 Spacer()
                 Button("Settings", systemImage: "gearshape") { model.showSettings() }
@@ -173,32 +171,78 @@ private struct RingGauge: View {
     }
 }
 
-// MARK: - Lines
+// MARK: - Tiles
 
-private struct OverviewLine: View {
+/// A rounded card with a small title and a value, used for network and disk.
+private struct Tile<Accessory: View>: View {
     let kind: MetricKind
+    let symbol: String
     let summary: MetricSummary
     let action: () -> Void
+    @ViewBuilder let accessory: Accessory
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 12) {
-                Text(kind.title)
+            VStack(alignment: .leading, spacing: 3) {
+                Label(kind.title, systemImage: symbol)
+                    .font(.caption)
                     .foregroundStyle(.secondary)
-                Spacer(minLength: 8)
                 SummaryText(summary: summary, size: .body)
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                Spacer(minLength: 0)
             }
-            .padding(.vertical, 8)
-            .padding(.horizontal, 6)
-            .contentShape(.rect)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: 74, maxHeight: 74, alignment: .topLeading)
+            .background(alignment: .bottom) { accessory }
+            .background(.primary.opacity(0.06), in: .rect(cornerRadius: 14))
+            .clipShape(.rect(cornerRadius: 14))
+            .contentShape(.rect(cornerRadius: 14))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(kind.title)
         .accessibilityValue(summary.spoken)
         .accessibilityHint("Shows details")
+    }
+}
+
+/// Download and upload, with the last minute of download as a soft graph along the bottom.
+private struct NetworkTile: View {
+    let store: MetricsStore
+    let action: () -> Void
+
+    var body: some View {
+        let values = store.downHistory.suffix(MetricsStore.sparkLength)
+        let line = Sparkline(values: values, floor: 10_000, capacity: MetricsStore.sparkLength)
+        Tile(kind: .network, symbol: "arrow.up.arrow.down", summary: store.summary(for: .network), action: action) {
+            ZStack {
+                SparklineArea(line: line).fill(Color.accentColor.opacity(0.18))
+                line.stroke(Color.accentColor, style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round))
+            }
+            .frame(height: 26)
+            .accessibilityHidden(true)
+        }
+    }
+}
+
+/// Free space, with a bar showing how full the disk is.
+private struct DiskTile: View {
+    let store: MetricsStore
+    let action: () -> Void
+
+    var body: some View {
+        Tile(kind: .disk, symbol: "internaldrive", summary: store.summary(for: .disk), action: action) {
+            GeometryReader { proxy in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(.primary.opacity(0.12))
+                    Capsule().fill(Color.accentColor)
+                        .frame(width: proxy.size.width * (store.disk?.fraction ?? 0))
+                }
+            }
+            .frame(height: 6)
+            .padding(.horizontal, 12)
+            .padding(.bottom, 12)
+            .accessibilityHidden(true)
+        }
     }
 }
 

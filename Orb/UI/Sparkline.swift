@@ -26,3 +26,19 @@ nonisolated struct Sparkline: Shape {
         return path
     }
 }
+
+/// The area under a sparkline, for a soft fill beneath the line.
+nonisolated struct SparklineArea: Shape {
+    var line: Sparkline
+
+    func path(in rect: CGRect) -> Path {
+        var path = line.path(in: rect)
+        guard let last = path.currentPoint, line.values.count > 1 else { return path }
+        let step = rect.width / CGFloat(max(line.capacity - 1, 1))
+        let startX = rect.maxX - step * CGFloat(line.values.count - 1)
+        path.addLine(to: CGPoint(x: last.x, y: rect.maxY))
+        path.addLine(to: CGPoint(x: startX, y: rect.maxY))
+        path.closeSubpath()
+        return path
+    }
+}

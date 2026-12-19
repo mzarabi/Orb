@@ -66,8 +66,8 @@ private struct StatusHeader: View {
         .overlay(alignment: .topTrailing) {
             Button(action: openSettings) {
                 Image(systemName: "gearshape")
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(.secondary)
+                    .font(.system(size: 14, weight: .light))
+                    .foregroundStyle(.tertiary)
                     .frame(width: 24, height: 24)
                     .contentShape(.rect)
             }

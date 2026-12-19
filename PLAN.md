@@ -41,7 +41,7 @@ These are deliberately out, so "minimal" means something:
 
 **Dropped after M3:** GPU %, notifications and a desktop widget. They don't add enough to justify the extra surface. The attention state in the menu bar already covers what notifications would have said.
 
-Possibly later, but not committed: power draw in watts, a layered Liquid Glass version of the icon made in Icon Composer, and a signed, notarized release (§9).
+Possibly later, but not committed: power draw in watts, and a layered Liquid Glass version of the icon made in Icon Composer.
 
 **Battery is out of scope.** macOS already shows it, and people who want more detail use a dedicated battery app (AlDente, coconutBattery and so on). Orb won't compete with them.
 
@@ -195,10 +195,13 @@ Orb only meets the budget. The other two modes change the image on almost every 
 
 ## 9. Distribution
 
-- Unsandboxed, Developer ID–signed and notarized for GitHub releases. Not in the Mac App Store.
+Same setup as LeadKey and CmdTabby:
+
+- **Build from source.** `git clone`, then `make install` builds a Release copy into /Applications. There's no Apple Developer account, so no Developer ID signing, notarization or downloadable releases. A build made on your own Mac isn't quarantined, so Gatekeeper doesn't block it.
+- Signed ad hoc by default, or with a stable certificate named in a gitignored `Local.mk`.
+- Unsandboxed. Not in the Mac App Store.
 - Launch at login via `SMAppService.mainApp`.
-- Updates: a manual "check GitHub releases" at first; Sparkle only if it becomes annoying.
-- No telemetry. No network access except the optional update check.
+- MIT license. No telemetry and no network access at all, so no update checks: `git pull && make install` updates it.
 
 ## 10. Risks
 

@@ -21,14 +21,6 @@ struct Overview: View {
                 NetworkTile(store: store) { open(.network) }
                 DiskTile(store: store) { open(.disk) }
             }
-            HStack(spacing: 12) {
-                Spacer()
-                Button("Settings", systemImage: "gearshape") { model.showSettings() }
-                Button("Quit Orb", systemImage: "power") { NSApp.terminate(nil) }
-            }
-            .labelStyle(.iconOnly)
-            .buttonStyle(.borderless)
-            .foregroundStyle(.secondary)
         }
     }
 }

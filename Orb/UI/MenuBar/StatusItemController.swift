@@ -24,7 +24,8 @@ final class StatusItemController: NSObject {
         super.init()
         if let button = item.button {
             button.target = self
-            button.action = #selector(toggle)
+            button.action = #selector(clicked)
+            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
             button.imagePosition = .imageOnly
             button.setAccessibilityLabel("Orb")
         }
@@ -60,7 +61,37 @@ final class StatusItemController: NSObject {
         return "\(cpu), needs attention: \(reason)"
     }
 
-    @objc private func toggle() {
+    /// A left click toggles the panel; a right click (or Control-click) shows the menu.
+    @objc private func clicked() {
+        let event = NSApp.currentEvent
+        if event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true {
+            showMenu()
+        } else {
+            toggle()
+        }
+    }
+
+    private func showMenu() {
+        guard let button = item.button else { return }
+        close()
+        let menu = NSMenu()
+        let settings = NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
+        settings.target = self
+        menu.addItem(settings)
+        menu.addItem(.separator())
+        let quit = NSMenuItem(title: "Quit Orb", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        quit.target = NSApp
+        menu.addItem(quit)
+        button.highlight(true)
+        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.maxY + 5), in: button)
+        button.highlight(false)
+    }
+
+    @objc private func openSettings() {
+        model.showSettings()
+    }
+
+    private func toggle() {
         if panel != nil {
             close()
             return

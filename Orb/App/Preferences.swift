@@ -115,9 +115,9 @@ enum AlertPalette: String, CaseIterable, Identifiable {
 }
 
 enum PopoverBackground: String, CaseIterable, Identifiable {
-    case glass, solid
+    case glass, frosted, solid
     var id: Self { self }
-    var title: String { self == .glass ? "Glass" : "Solid" }
+    var title: String { rawValue.capitalized }
 }
 
 enum PopoverDensity: String, CaseIterable, Identifiable {

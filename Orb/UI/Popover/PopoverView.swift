@@ -77,7 +77,7 @@ struct PopoverView: View {
         // content, which holds both pages while they change; that way it moves smoothly.
         .frame(width: Self.width, height: cardHeight, alignment: .topLeading)
         .clipShape(.rect(cornerRadius: Self.cornerRadius))
-        .modifier(CardBackground(solid: model.preferences.popoverBackground == .solid))
+        .modifier(CardBackground(style: model.preferences.popoverBackground))
         .shadow(color: .black.opacity(0.2), radius: 12, y: 4)
         .onAppear { model.sampler.page = page }
         .onChange(of: page) { _, page in model.sampler.page = page }
@@ -296,19 +296,26 @@ extension View {
     }
 }
 
-/// The card's surface: the system's glass, or an opaque window-colored fill with an edge.
+/// The card's surface: the system's glass, a frosted blur of what's behind it, or an opaque
+/// window-colored fill. The last two draw their own edge and shadow.
 private struct CardBackground: ViewModifier {
-    let solid: Bool
+    let style: PopoverBackground
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: PopoverView.cornerRadius)
-        if solid {
+        switch style {
+        case .glass:
+            content.glassEffect(.regular, in: shape)
+        case .frosted:
+            content
+                .background(.regularMaterial, in: shape)
+                .overlay(shape.strokeBorder(.primary.opacity(0.15), lineWidth: 1))
+                .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
+        case .solid:
             content
                 .background(.windowBackground, in: shape)
                 .overlay(shape.strokeBorder(.primary.opacity(0.15), lineWidth: 1))
                 .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
-        } else {
-            content.glassEffect(.regular, in: shape)
         }
     }
 }

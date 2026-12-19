@@ -100,7 +100,7 @@ extension SettingsItem {
         keywords: "color warning critical orange red yellow magenta contrast color blind accessibility")
     static let popoverBackground = SettingsItem(
         tab: .appearance, section: "Popover", title: "Background",
-        keywords: "glass solid opaque transparent material")
+        keywords: "glass frosted blur solid opaque transparent material")
     static let popoverDensity = SettingsItem(
         tab: .appearance, section: "Popover", title: "Spacing",
         subtitle: "Applies the next time the popover opens.",

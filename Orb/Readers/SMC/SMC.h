@@ -1,6 +1,11 @@
 // A minimal, read-only client for the System Management Controller (AppleSMC), used for
-// temperatures. The SMC's user client isn't documented; this follows the layout used by
-// exelban/stats and VirtualSMC. Reading needs no privileges.
+// temperatures. Reading needs no privileges.
+//
+// The SMC's user client isn't documented. The request format (call 2, an 80-byte parameter
+// struct, the key-info, read and key-at-index commands) was worked out by devnull's `smc`
+// tool (2006) and popularized by smcFanControl; this is written to that format, not copied
+// from it. Which keys are CPU core sensors on Apple Silicon follows exelban/stats and
+// Acidanthera's VirtualSMC key reference (docs/SMCSensorKeys.txt).
 #pragma once
 #include <stdint.h>
 #include <stdbool.h>

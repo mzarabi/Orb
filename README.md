@@ -115,10 +115,6 @@ OrbTests/       Swift Testing tests for the readers' math, formatting, attention
                 process grouping, and live reads of this Mac
 ```
 
-## Credits
-
-The SMC temperature reader follows the approach of [Stats](https://github.com/exelban/stats) by Serhiy Mytrovtsiy (MIT).
-
 ## License
 
 [MIT](LICENSE) © 2026 Marcus Zarabi

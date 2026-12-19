@@ -99,15 +99,13 @@ Overview                                Detail (slides in from the right)
 
 ### 4.4 Settings
 
-A single pane, with no tabs:
+The same sidebar Settings window as LeadKey and CmdTabby (the shared components are copied from CmdTabby): colored page icons, search, and grouped sections of rows. A Dock icon shows only while it's open.
 
-- Menu bar: display mode and which metric
-- Show a second item (off by default)
-- Update speed: Relaxed (5 s) / Normal (2 s) / Live (1 s)
-- Notify me when something needs attention (off by default)
-- Launch at login
+- **General:** Open at login.
+- **Menu Bar:** what it shows (orb only, with a number, or with a graph), which metric, and update speed: Relaxed (5 s), Normal (2 s) or Live (1 s).
+- **About:** version, GitHub, report an issue, MIT license.
 
-That's the whole list. Thresholds are fixed and tuned by hand, not configurable, at least until M4.
+That's the whole list. Thresholds are fixed and tuned by hand, not configurable.
 
 ### 4.5 App icon
 

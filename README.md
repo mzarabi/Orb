@@ -67,14 +67,13 @@ The orb's fill is always CPU load. Memory pressure and heat reach it through the
 
 ## Settings
 
-| Setting | Options |
+| Page | What's in it |
 | --- | --- |
-| **Show** | Orb only, Orb and number, Orb and graph |
-| **Metric** | CPU, Memory, Temperature or Network (for the number or graph) |
-| **Update speed** | Relaxed (5 s), Normal (2 s) or Live (1 s). The popover always updates every second |
-| **Open at login** | On or off |
+| **General** | Open at login. |
+| **Menu Bar** | What the menu bar shows (orb only, orb and number, or orb and graph), which metric (CPU, memory, temperature or network), and update speed: Relaxed (5 s), Normal (2 s) or Live (1 s). The popover always updates every second. |
+| **About** | Version, source code, reporting an issue and the license. |
 
-That's all of them. The warning thresholds are fixed on purpose.
+That's all of them. The warning thresholds are fixed on purpose. Launching Orb again from Finder or Spotlight opens Settings, and its Dock icon shows only while Settings is open.
 
 ## Privacy & permissions
 
@@ -110,7 +109,7 @@ Orb/
   UI/
     MenuBar/    the status item and the AppKit-drawn menu bar image
     Popover/    the overview (status, rings, lines) and the detail pages
-    Settings/   the one-pane Settings window
+    Settings/   the sidebar Settings window: General, Menu Bar and About pages
 OrbTests/       Swift Testing tests for the readers' math, formatting, attention rules,
                 process grouping, and live reads of this Mac
 ```

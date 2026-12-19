@@ -1,5 +1,5 @@
 // Renders the app icon PNGs into the asset catalog: a glass orb, partly filled with blue
-// liquid, on a pale blue-grey tile.
+// liquid, on a cobalt tile.
 // Usage: swift scripts/make-icon.swift
 import AppKit
 
@@ -18,19 +18,19 @@ func gradient(_ stops: [(CGColor, CGFloat)]) -> CGGradient {
 /// Draws the tile and the orb on a 128 grid with y pointing down, like the design mockup.
 func drawTile(_ cg: CGContext) {
     // Tile.
-    cg.drawLinearGradient(gradient([(color(0xF4F6FB), 0), (color(0xCDD6E6), 1)]),
+    cg.drawLinearGradient(gradient([(color(0x34508C), 0), (color(0x152447), 1)]),
                           start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: 128), options: [])
 
     // The orb's shadow on the tile.
-    cg.setFillColor(color(0x3A4A6A, 0.18))
+    cg.setFillColor(color(0x000000, 0.3))
     cg.fillEllipse(in: CGRect(x: 34, y: 103, width: 60, height: 10))
 
-    // The glass sphere.
+    // The glass sphere: mostly clear, so the tile shows through, and brighter at the edge.
     let sphere = CGRect(x: 24, y: 24, width: 80, height: 80)
     cg.saveGState()
     cg.addEllipse(in: sphere)
     cg.clip()
-    cg.drawRadialGradient(gradient([(color(0xFFFFFF, 0.95), 0), (color(0xE3EBF8, 0.55), 0.6), (color(0x9FB0CC, 0.6), 1)]),
+    cg.drawRadialGradient(gradient([(color(0xFFFFFF, 0.5), 0), (color(0xC8D8F4, 0.2), 0.6), (color(0xE3EEFF, 0.55), 1)]),
                           startCenter: CGPoint(x: 56, y: 52), startRadius: 0,
                           endCenter: CGPoint(x: 56, y: 52), endRadius: 60, options: [.drawsAfterEndLocation])
     cg.restoreGState()

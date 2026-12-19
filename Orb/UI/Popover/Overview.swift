@@ -129,6 +129,7 @@ private struct RingGauge: View {
     let kind: MetricKind
     let reading: RingReading
     let action: () -> Void
+    @Environment(\.isSharedSource) private var shown
 
     var body: some View {
         Button(action: action) {
@@ -147,6 +148,7 @@ private struct RingGauge: View {
                         .minimumScaleFactor(0.7)
                         .lineLimit(1)
                         .padding(.horizontal, 10)
+                        .ringTextVisible(shown)
                 }
                 .frame(width: 72, height: 72)
                 .shared(.ring(kind))

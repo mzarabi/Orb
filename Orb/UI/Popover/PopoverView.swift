@@ -4,7 +4,17 @@ import SwiftUI
 /// tile that was clicked. Drawn as a glass card whose height follows the page being shown.
 struct PopoverView: View {
     /// The spring for changing pages, and for the card's height.
-    static let pageSpring = Spring(duration: 0.42, bounce: 0.12)
+    static let pageSpring = Spring(duration: 0.55, bounce: 0.15)
+    /// Temperature's ring has the furthest to travel and memory's is in the middle, so they
+    /// take longer.
+    static func moveSpring(for kind: MetricKind?) -> Spring {
+        switch kind {
+        case .temperature: Spring(duration: 0.8, bounce: 0.15)
+        case .memory: Spring(duration: 0.65, bounce: 0.15)
+        default: pageSpring
+        }
+    }
+
     static let padding: CGFloat = 16
     static let width: CGFloat = 320
     static let cornerRadius: CGFloat = 18
@@ -73,7 +83,8 @@ struct PopoverView: View {
     private static let fade = Animation.easeInOut(duration: 0.24)
 
     private func go(_ target: MetricKind?) {
-        withAnimation(.spring(Self.pageSpring)) {
+        let moving = target ?? page
+        withAnimation(.spring(Self.moveSpring(for: moving))) {
             if let target {
                 if target != shownDetail { graphExtra = 0 }
                 shownDetail = target
@@ -82,7 +93,7 @@ struct PopoverView: View {
         }
         fitCard()
         guard target == nil else { return }
-        let settled = Self.pageSpring.settlingDuration + 0.1
+        let settled = Self.moveSpring(for: moving).settlingDuration + 0.1
         DispatchQueue.main.asyncAfter(deadline: .now() + settled) {
             if page == nil { shownDetail = nil }
         }
@@ -251,5 +262,14 @@ private struct SharedGeometry: ViewModifier {
 extension View {
     func shared(_ element: SharedElement) -> some View {
         modifier(SharedGeometry(element: element))
+    }
+}
+
+extension View {
+    /// A ring's text is not carried with the ring as it moves between pages, since the two
+    /// sizes differ and it looked loose. It goes at once and comes back once the ring lands.
+    func ringTextVisible(_ visible: Bool) -> some View {
+        opacity(visible ? 1 : 0)
+            .animation(visible ? .easeOut(duration: 0.2).delay(0.12) : .easeOut(duration: 0.08), value: visible)
     }
 }

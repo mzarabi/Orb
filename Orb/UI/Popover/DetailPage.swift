@@ -217,6 +217,8 @@ private struct SegmentRing: View {
     let segments: [RingSegment]
     let text: String
     var caption: String?
+    @State private var drawn = false
+    @Environment(\.isSharedSource) private var shown
 
     var body: some View {
         ZStack {
@@ -242,8 +244,11 @@ private struct SegmentRing: View {
                 }
             }
             .padding(.horizontal, 12)
+            .ringTextVisible(shown && drawn)
         }
         .animation(.smooth(duration: 0.6), value: segments)
+        .animation(.smooth(duration: 0.9), value: drawn)
+        .onAppear { drawn = true }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([text, caption].compactMap(\.self).joined(separator: " "))
     }
@@ -253,7 +258,9 @@ private struct SegmentRing: View {
         return segments.compactMap { segment in
             let fraction = min(max(segment.fraction, 0), 1 - start)
             defer { start += fraction }
-            return fraction > 0.001 ? (start, start + fraction, segment.color) : nil
+            guard fraction > 0.001 else { return nil }
+            let scale = drawn ? 1 : 0.0
+            return (start * scale, (start + fraction) * scale, segment.color)
         }
     }
 }

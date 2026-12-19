@@ -67,6 +67,7 @@ struct DetailPage: View {
             HStack(spacing: 18) {
                 SegmentRing(segments: segments, text: ringText, caption: ringCaption)
                     .frame(width: 96, height: 96)
+                    .shared(.ring(kind))
                 VStack(alignment: .leading, spacing: 7) {
                     ForEach(keys, id: \.label) { KeyRow(key: $0) }
                 }
@@ -170,6 +171,7 @@ struct DetailPage: View {
                 .frame(height: 54)
         }
         .padding(.top, 10)
+        .shared(.card(kind))
         .background(.primary.opacity(0.06), in: .rect(cornerRadius: 14))
         .clipShape(.rect(cornerRadius: 14))
     }
@@ -352,23 +354,29 @@ private struct TopApps: View {
     let kind: MetricKind
     let entries: [ProcessEntry]?
 
+    private static let count = 5
+    private static let placeholder = ProcessEntry(id: "", name: "Loading apps", isApp: false, cpu: 0, memory: 0)
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Using the most")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            if let entries {
-                let top = ProcessReader.top(entries, by: kind)
-                let largest = top.first.map(value) ?? 1
-                ForEach(top) { entry in
+            let top = entries.map { ProcessReader.top($0, by: kind, count: Self.count) } ?? []
+            let largest = top.first.map(value) ?? 1
+            // Always five rows, so the card keeps its height while the list loads (the first
+            // `ps` run lands just after the page opens) and when fewer apps are running.
+            ForEach(0..<Self.count, id: \.self) { index in
+                if index < top.count {
+                    let entry = top[index]
                     AppRow(entry: entry, share: largest > 0 ? value(entry) / largest : 0,
                            text: kind == .memory ? Format.bytes(entry.memory) : Format.percent(entry.cpu))
+                } else {
+                    AppRow(entry: Self.placeholder, share: 0.4, text: "00%")
+                        .redacted(reason: .placeholder)
+                        .opacity(entries == nil ? 0.5 : 0)
+                        .accessibilityHidden(true)
                 }
-            } else {
-                Text("Looking…")
-                    .font(.callout)
-                    .foregroundStyle(.tertiary)
-                    .frame(height: 5 * 26, alignment: .top)
             }
             Button("Open Activity Monitor") {
                 NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: "/System/Applications/Utilities/Activity Monitor.app"),

@@ -69,7 +69,7 @@ Rules:
 Two levels, fixed width (320 pt). Redesigned twice after M2: five rows that each had a graph felt cluttered, and the plain list that replaced them felt too bare. The overview now leads with how the Mac is doing.
 
 ```
-Overview                                Detail (slides in from the right)
+Overview                                Detail (grows out of the clicked ring)
 ┌───────────────────────────────────┐   ┌───────────────────────────────────┐
 │  (◒)  All good                    │   │  ‹ CPU                  11 cores  │
 │       MacBook Pro · up 3d 4h      │   │   ╭────╮   ● User          15%    │
@@ -93,12 +93,13 @@ Overview                                Detail (slides in from the right)
   - **Graph card:** the history Orb has, stretched to fill the card, labeled with what it covers ("last 45 s", "last 5 min"). Disk shows the current read and write speeds there instead.
   - **Using the most** (CPU and Memory): the five apps, each with its icon and a bar relative to the top one, and a link to Activity Monitor.
   - The left arrow key goes back. No hover hints, by choice.
+- **Changing pages.** The clicked ring grows into the page's ring, or the clicked tile into its graph card (`matchedGeometryEffect`). The old page leaves at once and the new one fades in, and the card's height follows on the same spring. The process list always keeps five rows, with placeholders while it loads, so the card doesn't jump when the first `ps` run lands.
 
 ### 4.3 Visual language
 
 - **Type.** SF Pro: values in `.title3` with monospaced digits, labels in `.callout` secondary. Two weights at most.
 - **Color.** Monochrome by default, plus one accent (the system accent color) for sparklines. Semantic colors appear only in the attention state: amber for warning, red for critical. No rainbow per-metric colors.
-- **Material.** Liquid Glass popover (`.glassEffect`) on macOS 26, following the system light/dark appearance and Increase Contrast and Reduce Transparency.
+- **Material.** A Liquid Glass card (`.glassEffect`) on macOS 26, following the system light/dark appearance and Increase Contrast and Reduce Transparency.
 - **Motion.** Values cross-fade (`.contentTransition(.numericText())`). Sparklines don't animate their shift, which would be distracting at 1 Hz. Reduce Motion is respected.
 - **Accessibility.** Every row has a VoiceOver label ("CPU, 23 percent"). The attention state never relies on color alone; it also uses the glyph's shape.
 
@@ -157,6 +158,7 @@ OrbTests/       reader parsing, ring buffer, attention rules, formatting
   - Popover closed: only the menu bar metric and attention signals, every 2 s (or 5 s in Relaxed).
   - Popover open: all visible rows at 1 s, plus top processes.
   - Screen locked or display asleep: paused.
+- **The popover is a borderless panel, not `NSPopover`.** NSPopover can't animate a size change (the window jumps to the new height), and resizing it frame by frame is jittery, because its frame, arrow and shadow are redrawn on every step. So `OrbPanel` is a transparent window that never resizes during an animation: it grows at once before a taller page and shrinks after the card has finished. The SwiftUI view draws the glass card and animates its height. It closes when it loses focus, on Esc, or on a second click on the item.
 - **Menu bar item: `NSStatusItem` + `NSPopover`, not `MenuBarExtra`.** `MenuBarExtra` labels are flattened to a plain image or text, so the sparkline, fixed width and colored attention glyph in §4.1 won't survive. It also gives no clean "popover is open" signal for the sampler. The M0 skeleton still uses `MenuBarExtra`; switching to `NSStatusItem` (with the label drawn by SwiftUI through `ImageRenderer` or an `NSHostingView`) is the first M1 task.
 - **Concurrency.** Default `MainActor` isolation (as in LeadKey). Readers run on a background task and publish `Sendable` value snapshots to an `@Observable` model on the main actor. Use no locks in UI code.
 - **History.** A fixed-size `RingBuffer<Double>` per metric: 60 samples for sparklines and 300 for the expanded row. Nothing is written to disk.

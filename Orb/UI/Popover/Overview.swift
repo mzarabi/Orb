@@ -157,6 +157,7 @@ private struct RingGauge: View {
                         .padding(.horizontal, 10)
                 }
                 .frame(width: 72, height: 72)
+                .shared(.ring(kind))
                 .animation(.smooth(duration: 0.6), value: reading.fraction)
                 Text(kind == .temperature ? "Temp" : kind.title)
                     .font(.callout)
@@ -193,6 +194,7 @@ private struct Tile<Accessory: View>: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, minHeight: 74, maxHeight: 74, alignment: .topLeading)
+            .shared(.card(kind))
             .background(alignment: .bottom) { accessory }
             .background(.primary.opacity(0.06), in: .rect(cornerRadius: 14))
             .clipShape(.rect(cornerRadius: 14))

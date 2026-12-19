@@ -1,21 +1,27 @@
 import AppKit
 import SwiftUI
 
-/// The menu bar item and its popover. AppKit rather than `MenuBarExtra`, because a
+/// The menu bar item and its panel. AppKit rather than `MenuBarExtra`, because a
 /// `MenuBarExtra` label can't draw a custom shape or keep a fixed width, and it doesn't say
 /// when its window opens and closes.
-final class StatusItemController: NSObject, NSPopoverDelegate {
+final class StatusItemController: NSObject {
+    /// Room around the card for its shadow.
+    private static let margin: CGFloat = 24
+    /// Space between the menu bar and the card.
+    private static let gap: CGFloat = 5
+
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    private let popover = NSPopover()
     private let model: AppModel
     private var lastState: MenuBarState?
+    private var panel: OrbPanel?
+    private var anchor: NSRect = .zero
+    private var resignObserver: NSObjectProtocol?
+    private var closedAt: ContinuousClock.Instant?
+    private var shrink: DispatchWorkItem?
 
     init(model: AppModel) {
         self.model = model
         super.init()
-        popover.behavior = .transient
-        popover.animates = true
-        popover.delegate = self
         if let button = item.button {
             button.target = self
             button.action = #selector(toggle)
@@ -55,26 +61,95 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     }
 
     @objc private func toggle() {
-        if popover.isShown {
-            popover.performClose(nil)
+        if panel != nil {
+            close()
             return
         }
-        guard let button = item.button else { return }
-        // Built on each open and dropped on close, so a closed popover costs nothing.
-        let host = NSHostingController(rootView: PopoverView(model: model))
-        host.sizingOptions = .preferredContentSize
-        popover.contentViewController = host
-        NSApp.activate()
-        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        // The click on the item that made the panel lose focus already closed it.
+        if let closedAt, ContinuousClock.now - closedAt < .milliseconds(300) { return }
+        open()
     }
 
-    func popoverWillShow(_ notification: Notification) {
+    // MARK: Panel
+
+    private func open() {
+        guard let button = item.button, let buttonWindow = button.window else { return }
+        anchor = buttonWindow.convertToScreen(button.convert(button.bounds, to: nil))
+        let panel = OrbPanel()
+        panel.onCancel = { [weak self] in self?.close() }
+        // Built on each open and dropped on close, so a closed panel costs nothing.
+        let root = PopoverView(model: model) { [weak self] height in self?.fit(cardHeight: height) }
+            .padding([.horizontal, .bottom], Self.margin)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        let host = NSHostingView(rootView: root)
+        host.sizingOptions = []
+        panel.contentView = host
+        self.panel = panel
+        // Lay the page out once, so it reports its height and the window opens at that size.
+        panel.setFrame(frame(height: 1000), display: false)
+        host.layoutSubtreeIfNeeded()
+
+        resignObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.didResignKeyNotification, object: panel, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.close() }
+        }
         model.sampler.popoverOpen = true
+        button.highlight(true)
+        NSApp.activate()
+        panel.alphaValue = 0
+        panel.makeKeyAndOrderFront(nil)
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0.12
+            panel.animator().alphaValue = 1
+        }
     }
 
-    func popoverDidClose(_ notification: Notification) {
+    private func close() {
+        guard let panel else { return }
+        self.panel = nil
+        closedAt = .now
+        shrink?.cancel()
+        if let resignObserver { NotificationCenter.default.removeObserver(resignObserver) }
+        resignObserver = nil
+        item.button?.highlight(false)
         model.sampler.popoverOpen = false
         model.sampler.page = nil
-        popover.contentViewController = nil
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0.12
+            panel.animator().alphaValue = 0
+        } completionHandler: {
+            panel.orderOut(nil)
+            panel.contentView = nil
+        }
+    }
+
+    /// Makes room for the card. The window is transparent, so it grows at once, before the
+    /// card does, and shrinks only once the card has finished shrinking. Nobody sees either.
+    private func fit(cardHeight: CGFloat) {
+        guard let panel else { return }
+        let height = cardHeight + Self.margin
+        shrink?.cancel()
+        if height >= panel.frame.height {
+            panel.setFrame(frame(height: height), display: true)
+            return
+        }
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, let panel = self.panel else { return }
+            panel.setFrame(frame(height: height), display: true)
+        }
+        shrink = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + PopoverView.pageSpring.settlingDuration + 0.1, execute: work)
+    }
+
+    /// Centered under the menu bar item, kept on screen, with its top just under the menu bar.
+    private func frame(height: CGFloat) -> NSRect {
+        let width = PopoverView.width + Self.margin * 2
+        var x = anchor.midX - width / 2
+        if let visible = (item.button?.window?.screen ?? NSScreen.main)?.visibleFrame {
+            x = min(max(x, visible.minX - Self.margin + 8), visible.maxX - width + Self.margin - 8)
+        }
+        let top = anchor.minY - Self.gap
+        return NSRect(x: x, y: top - height, width: width, height: height)
     }
 }

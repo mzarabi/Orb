@@ -101,12 +101,8 @@ extension SettingsItem {
     static let popoverBackground = SettingsItem(
         tab: .appearance, section: "Popover", title: "Background",
         keywords: "glass frosted blur solid opaque transparent material")
-    static let popoverDensity = SettingsItem(
-        tab: .appearance, section: "Popover", title: "Spacing",
-        subtitle: "Applies the next time the popover opens.",
-        keywords: "density compact comfortable padding size")
 
-    static let all: [SettingsItem] = [accent, alertPalette, popoverBackground, popoverDensity,
+    static let all: [SettingsItem] = [accent, alertPalette, popoverBackground,
         launchAtLogin, displayMode, metric, updateSpeed, networkUnit,
         alertsCPU, cpuSensitivity, alertsMemory, alertsThermal, appCount,
     ]

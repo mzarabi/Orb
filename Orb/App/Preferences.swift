@@ -120,14 +120,6 @@ enum PopoverBackground: String, CaseIterable, Identifiable {
     var title: String { rawValue.capitalized }
 }
 
-enum PopoverDensity: String, CaseIterable, Identifiable {
-    case comfortable, compact
-    var id: Self { self }
-    var title: String { rawValue.capitalized }
-    var padding: CGFloat { self == .comfortable ? 16 : 12 }
-    var spacing: CGFloat { self == .comfortable ? 16 : 10 }
-}
-
 @Observable
 final class Preferences {
     private let defaults: UserDefaults
@@ -146,7 +138,6 @@ final class Preferences {
     var accent: AccentChoice { didSet { defaults.set(accent.rawValue, forKey: "accent") } }
     var alertPalette: AlertPalette { didSet { defaults.set(alertPalette.rawValue, forKey: "alertPalette") } }
     var popoverBackground: PopoverBackground { didSet { defaults.set(popoverBackground.rawValue, forKey: "popoverBackground") } }
-    var popoverDensity: PopoverDensity { didSet { defaults.set(popoverDensity.rawValue, forKey: "popoverDensity") } }
 
     static let appCounts = [3, 5, 10]
 
@@ -167,7 +158,6 @@ final class Preferences {
         accent = defaults.string(forKey: "accent").flatMap(AccentChoice.init) ?? .system
         alertPalette = defaults.string(forKey: "alertPalette").flatMap(AlertPalette.init) ?? .standard
         popoverBackground = defaults.string(forKey: "popoverBackground").flatMap(PopoverBackground.init) ?? .glass
-        popoverDensity = defaults.string(forKey: "popoverDensity").flatMap(PopoverDensity.init) ?? .comfortable
         let count = defaults.integer(forKey: "appCount")
         appCount = Self.appCounts.contains(count) ? count : 5
     }

@@ -50,7 +50,7 @@ Built in Swift and SwiftUI for macOS 26. Orb needs no permissions, makes no netw
    make install          # builds a Release copy into /Applications and launches it
    ```
 2. **Look at the menu bar.** The orb is there. Click it.
-3. **Make it yours** in Settings (right-click the menu bar item): what the menu bar shows, how often it updates, bytes or bits for network speeds, which alerts are on and how sensitive the CPU one is, how many apps the CPU and Memory pages list, whether Orb opens at login, and in Appearance, the accent and alert colors and how the popover looks.
+3. **Make it yours** in Settings (right-click the menu bar item): what the menu bar shows, how often it updates, bytes or bits for network speeds, which alerts are on and how sensitive the CPU one is, how many apps the CPU and Memory pages list, whether Orb opens at login, and in Appearance, the accent and alert colors and the popover background.
 
 ## What it shows
 

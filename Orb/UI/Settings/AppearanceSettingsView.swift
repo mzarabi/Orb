@@ -30,13 +30,6 @@ struct AppearanceSettingsView: View {
                     .labelsHidden()
                     .settingsMenu()
                 }
-                SettingsRow(.popoverDensity) {
-                    Picker("", selection: $preferences.popoverDensity) {
-                        ForEach(PopoverDensity.allCases) { Text($0.title).tag($0) }
-                    }
-                    .labelsHidden()
-                    .settingsMenu()
-                }
             }
         }
     }

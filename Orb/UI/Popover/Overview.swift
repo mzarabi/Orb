@@ -4,13 +4,12 @@ import SwiftUI
 /// temperature, and tiles for network and disk. Everything opens its detail page.
 struct Overview: View {
     let model: AppModel
-    var spacing: CGFloat = 16
     let open: (MetricKind) -> Void
 
     private var store: MetricsStore { model.store }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: spacing) {
+        VStack(alignment: .leading, spacing: 16) {
             StatusHeader(store: store, open: open)
             HStack(spacing: 0) {
                 ForEach([MetricKind.cpu, .memory, .temperature]) { kind in

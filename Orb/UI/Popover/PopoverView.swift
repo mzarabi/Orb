@@ -15,13 +15,11 @@ struct PopoverView: View {
         }
     }
 
+    static let padding: CGFloat = 16
     static let width: CGFloat = 320
     static let cornerRadius: CGFloat = 18
 
     let model: AppModel
-    /// Taken when the popover opens, since the page heights are measured with it.
-    private let density: PopoverDensity
-    private let padding: CGFloat
     /// The height the card is heading for, padding included, so the window can make room.
     var onHeightChange: (CGFloat) -> Void = { _ in }
     @State private var page: MetricKind?
@@ -39,8 +37,6 @@ struct PopoverView: View {
 
     init(model: AppModel, page: MetricKind? = nil, onHeightChange: @escaping (CGFloat) -> Void = { _ in }) {
         self.model = model
-        density = model.preferences.popoverDensity
-        padding = density.padding
         self.onHeightChange = onHeightChange
         _page = State(initialValue: page)
         _shownDetail = State(initialValue: page)
@@ -48,7 +44,7 @@ struct PopoverView: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            Overview(model: model, spacing: density.spacing) { go($0) }
+            Overview(model: model) { go($0) }
                 .modifier(PageHeight { report($0, for: nil) })
                 .environment(\.isSharedSource, page == nil)
                 .compositingGroup()
@@ -72,7 +68,7 @@ struct PopoverView: View {
         }
         .environment(\.pageNamespace, pages)
         .environment(\.orbAccent, model.store.accent.color)
-        .padding(padding)
+        .padding(Self.padding)
         // The card's height is set from the page being shown rather than taken from the
         // content, which holds both pages while they change; that way it moves smoothly.
         .frame(width: Self.width, height: cardHeight, alignment: .topLeading)
@@ -112,7 +108,7 @@ struct PopoverView: View {
     /// for them. Only the page being shown (or the overview, which it follows) sets the height.
     private func report(_ height: CGFloat, for reporter: MetricKind?) {
         guard height > 0, reporter == nil || reporter == shownDetail else { return }
-        heights[reporter] = (height + padding * 2).rounded()
+        heights[reporter] = (height + Self.padding * 2).rounded()
         if let overview = heights[nil] {
             if let reporter {
                 let natural = heights[reporter, default: 0] - graphExtra

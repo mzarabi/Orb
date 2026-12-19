@@ -17,6 +17,7 @@ final class StatusItemController: NSObject {
     private var anchor: NSRect = .zero
     private var resignObserver: NSObjectProtocol?
     private var deactivateObserver: NSObjectProtocol?
+    private var outsideClickMonitor: Any?
     private var closedAt: ContinuousClock.Instant?
     private var shrink: DispatchWorkItem?
 
@@ -155,6 +156,17 @@ final class StatusItemController: NSObject {
                 MainActor.assumeIsolated { if !NSApp.isActive { self?.close() } }
             }
         }
+        // With Settings open the card isn't key, so a click elsewhere may not move focus off it.
+        // A global monitor only sees clicks in other apps and on the desktop, never in Settings.
+        outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(
+            matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                // A click on our own menu bar item is left to `toggle`.
+                guard let self, !self.anchor.contains(NSEvent.mouseLocation) else { return }
+                self.close()
+            }
+        }
         model.sampler.popoverOpen = true
         button.highlight(true)
         NSApp.activate()
@@ -175,6 +187,8 @@ final class StatusItemController: NSObject {
         resignObserver = nil
         if let deactivateObserver { NotificationCenter.default.removeObserver(deactivateObserver) }
         deactivateObserver = nil
+        if let outsideClickMonitor { NSEvent.removeMonitor(outsideClickMonitor) }
+        outsideClickMonitor = nil
         item.button?.highlight(false)
         model.sampler.popoverOpen = false
         model.sampler.page = nil

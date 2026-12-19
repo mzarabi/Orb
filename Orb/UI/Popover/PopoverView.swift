@@ -305,11 +305,9 @@ private struct CardBackground: ViewModifier {
         case .glass:
             content.glassEffect(.regular, in: shape)
         case .clear:
-            // The scrim sits inside the glass, under the content, so the glass still shows
-            // through but text stays readable over a bright or busy background.
-            content
-                .background((scheme == .dark ? Color.black : Color.white).opacity(tint * 0.5), in: shape)
-                .glassEffect(.clear, in: shape)
+            content.background {
+                ClearGlass(cornerRadius: PopoverView.cornerRadius, dim: tint, dark: scheme == .dark)
+            }
         case .frosted:
             content
                 .background(.regularMaterial, in: shape)

@@ -44,6 +44,12 @@ nonisolated enum Format {
         return String(format: "%.1f GB", gb)
     }
 
+    /// How long a graph covers: "last 45 s", "last 2 min".
+    static func span(_ seconds: Double) -> String {
+        if seconds < 60 { return "last \(max(Int(seconds.rounded()), 1)) s" }
+        return "last \(Int((seconds / 60).rounded())) min"
+    }
+
     static func uptime(_ seconds: TimeInterval) -> String {
         let minutes = Int(seconds) / 60
         let (days, hours, mins) = (minutes / 1440, minutes / 60 % 24, minutes % 60)

@@ -20,37 +20,37 @@ final class MetricsStore {
     var processes: [ProcessEntry]?
     private var attentionMonitor = AttentionMonitor()
 
-    private(set) var cpuHistory = RingBuffer<Double>(capacity: historyLength)
-    private(set) var memoryHistory = RingBuffer<Double>(capacity: historyLength)
-    private(set) var downHistory = RingBuffer<Double>(capacity: historyLength)
-    private(set) var upHistory = RingBuffer<Double>(capacity: historyLength)
-    private(set) var temperatureHistory = RingBuffer<Double>(capacity: historyLength)
-    private(set) var diskHistory = RingBuffer<Double>(capacity: historyLength)
+    private(set) var cpuHistory = History(capacity: historyLength)
+    private(set) var memoryHistory = History(capacity: historyLength)
+    private(set) var downHistory = History(capacity: historyLength)
+    private(set) var upHistory = History(capacity: historyLength)
+    private(set) var temperatureHistory = History(capacity: historyLength)
+    private(set) var diskHistory = History(capacity: historyLength)
 
     /// `time` is seconds on a steady clock; tests pass their own.
     func apply(_ snapshot: Snapshot, at time: Double = ProcessInfo.processInfo.systemUptime) {
         if let cpu = snapshot.cpu {
             self.cpu = cpu
-            cpuHistory.append(cpu.total)
+            cpuHistory.append(cpu.total, at: time)
         }
         if let memory = snapshot.memory {
             self.memory = memory
-            memoryHistory.append(memory.fraction)
+            memoryHistory.append(memory.fraction, at: time)
         }
         if let network = snapshot.network {
             self.network = network
-            downHistory.append(network.down)
-            upHistory.append(network.up)
+            downHistory.append(network.down, at: time)
+            upHistory.append(network.up, at: time)
         }
         if thermalState != snapshot.thermalState { thermalState = snapshot.thermalState }
         if let temperature = snapshot.temperature {
             self.temperature = temperature
-            temperatureHistory.append(temperature.average)
+            temperatureHistory.append(temperature.average, at: time)
         }
         if let disk = snapshot.disk { self.disk = disk }
         if let activity = snapshot.diskActivity {
             diskActivity = activity
-            diskHistory.append(activity.total)
+            diskHistory.append(activity.total, at: time)
         }
         let attention = attentionMonitor.update(time: time, cpu: snapshot.cpu?.total,
                                                 pressure: snapshot.memory?.pressure, thermal: snapshot.thermalState)

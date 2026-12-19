@@ -93,5 +93,8 @@ struct TemperatureTests {
         #expect(Format.diskBytes(412_000_000_000) == "412 GB")
         #expect(Format.diskBytes(994_662_584_320) == "995 GB")
         #expect(Format.diskBytes(1_200_000_000_000) == "1.2 TB")
+        #expect(Format.span(0) == "last 1 s")
+        #expect(Format.span(44.6) == "last 45 s")
+        #expect(Format.span(130) == "last 2 min")
     }
 }

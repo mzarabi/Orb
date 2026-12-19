@@ -71,23 +71,28 @@ Two levels, fixed width (320 pt). Redesigned twice after M2: five rows that each
 ```
 Overview                                Detail (slides in from the right)
 ┌───────────────────────────────────┐   ┌───────────────────────────────────┐
-│  (◒)  All good                    │   │  ‹ Overview                       │
-│       MacBook Pro · up 3d 4h      │   │  CPU                              │
-│                                   │   │  23%                              │
-│   ╭───╮     ╭───╮     ╭───╮       │   │  ▁▂▂▃▅▃▂▁▂▃▅▆▅▃▂▁▂▃▂▁  (5 min)    │
-│   │23%│     │61%│     │48°│       │   │  User 15%  System 8%  Idle 77%    │
-│   ╰───╯     ╰───╯     ╰───╯       │   │                                   │
-│    CPU     Memory     Temp        │   │  Using the most                   │
-│                                   │   │  ▣ Xcode                     6%   │
-│  ╭ Network ────╮ ╭ Disk ───────╮  │   │  ▣ Safari                    2%   │
-│  ╰ ↓1.2M ▁▃▂▅ ╯ ╰ 412 GB ▓▓▓░ ╯  │   │  Open Activity Monitor            │
+│  (◒)  All good                    │   │  ‹ CPU                  11 cores  │
+│       MacBook Pro · up 3d 4h      │   │   ╭────╮   ● User          15%    │
+│                                   │   │   │23% │   ● System         8%    │
+│   ╭───╮     ╭───╮     ╭───╮       │   │   ╰────╯   ○ Idle          77%    │
+│   │23%│     │61%│     │48°│       │   │  ╭ Recent ─────────── last 5 min ╮│
+│   ╰───╯     ╰───╯     ╰───╯       │   │  ╰ ▁▂▂▃▅▃▂▁▂▃▅▆▅▃▂▁▂▃▂▁▂▃▂▁▂▃▅▆ ╯│
+│    CPU     Memory     Temp        │   │  ╭ Using the most ──────────────╮│
+│                                   │   │  │ ▣ Xcode   ━━━━━━━━━━     6%  ││
+│  ╭ Network ────╮ ╭ Disk ───────╮  │   │  │ ▣ Safari  ━━━            2%  ││
+│  ╰ ↓1.2M ▁▃▂▅ ╯ ╰ 412 GB ▓▓▓░ ╯  │   │  ╰ Open Activity Monitor ───────╯│
 │                           ⚙︎  ⏻   │   └───────────────────────────────────┘
 └───────────────────────────────────┘
 ```
 
 - **Status.** A large glass orb filled to the current CPU load, and one sentence: "All good", or what needs attention ("CPU is busy", "Memory is tight", "Running hot"). When something's wrong the orb, the sentence and the matching ring take the attention color, and the sentence opens the page that explains it.
 - **Rings** for CPU, memory and temperature (30–100 °C, or the thermal state without sensors). **Tiles** for network (with the last minute as a soft graph) and disk (with a bar showing how full it is).
-- Every ring and line opens its detail page: the big value, a graph of the recent history, the secondary numbers and, for CPU and Memory, the five apps using the most. The left arrow key or "‹ Overview" goes back. No hover hints, by choice.
+- Every ring and tile opens its detail page, in the overview's visual language:
+  - **Header:** "‹ CPU" as the back button, with one fact on the right (cores, total memory, disk size).
+  - **Hero:** a large ring split into colored segments, with a key beside it: CPU user/system/idle; Memory app/wired/compressed plus swap and pressure; Temperature average with the hottest core and thermal state; Disk used/free. Network shows two tiles instead, Download and Upload.
+  - **Graph card:** the history Orb has, stretched to fill the card, labeled with what it covers ("last 45 s", "last 5 min"). Disk shows the current read and write speeds there instead.
+  - **Using the most** (CPU and Memory): the five apps, each with its icon and a bar relative to the top one, and a link to Activity Monitor.
+  - The left arrow key goes back. No hover hints, by choice.
 
 ### 4.3 Visual language
 

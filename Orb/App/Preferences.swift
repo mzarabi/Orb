@@ -115,9 +115,9 @@ enum AlertPalette: String, CaseIterable, Identifiable {
 }
 
 enum PopoverBackground: String, CaseIterable, Identifiable {
-    case glass, frosted, solid
+    case glass, clear, frosted, solid
     var id: Self { self }
-    var title: String { rawValue.capitalized }
+    var title: String { self == .clear ? "Clear glass" : rawValue.capitalized }
 }
 
 @Observable
@@ -137,6 +137,8 @@ final class Preferences {
 
     var accent: AccentChoice { didSet { defaults.set(accent.rawValue, forKey: "accent") } }
     var alertPalette: AlertPalette { didSet { defaults.set(alertPalette.rawValue, forKey: "alertPalette") } }
+    /// How much the clear glass is darkened (or lightened, in light mode) behind the content.
+    var glassTint: Double { didSet { defaults.set(glassTint, forKey: "glassTint") } }
     var popoverBackground: PopoverBackground { didSet { defaults.set(popoverBackground.rawValue, forKey: "popoverBackground") } }
 
     static let appCounts = [3, 5, 10]
@@ -157,6 +159,7 @@ final class Preferences {
         alertsThermal = defaults.object(forKey: "alertsThermal") as? Bool ?? true
         accent = defaults.string(forKey: "accent").flatMap(AccentChoice.init) ?? .system
         alertPalette = defaults.string(forKey: "alertPalette").flatMap(AlertPalette.init) ?? .standard
+        glassTint = min(max(defaults.object(forKey: "glassTint") as? Double ?? 0.25, 0), 1)
         popoverBackground = defaults.string(forKey: "popoverBackground").flatMap(PopoverBackground.init) ?? .glass
         let count = defaults.integer(forKey: "appCount")
         appCount = Self.appCounts.contains(count) ? count : 5

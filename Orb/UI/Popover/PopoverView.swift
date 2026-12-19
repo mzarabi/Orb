@@ -73,7 +73,7 @@ struct PopoverView: View {
         // content, which holds both pages while they change; that way it moves smoothly.
         .frame(width: Self.width, height: cardHeight, alignment: .topLeading)
         .clipShape(.rect(cornerRadius: Self.cornerRadius))
-        .modifier(CardBackground(style: model.preferences.popoverBackground))
+        .modifier(CardBackground(style: model.preferences.popoverBackground, tint: model.preferences.glassTint))
         .shadow(color: .black.opacity(0.2), radius: 12, y: 4)
         .onAppear { model.sampler.page = page }
         .onChange(of: page) { _, page in model.sampler.page = page }
@@ -296,12 +296,20 @@ extension View {
 /// window-colored fill. The last two draw their own edge and shadow.
 private struct CardBackground: ViewModifier {
     let style: PopoverBackground
+    let tint: Double
+    @Environment(\.colorScheme) private var scheme
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: PopoverView.cornerRadius)
         switch style {
         case .glass:
             content.glassEffect(.regular, in: shape)
+        case .clear:
+            // The scrim sits inside the glass, under the content, so the glass still shows
+            // through but text stays readable over a bright or busy background.
+            content
+                .background((scheme == .dark ? Color.black : Color.white).opacity(tint * 0.5), in: shape)
+                .glassEffect(.clear, in: shape)
         case .frosted:
             content
                 .background(.regularMaterial, in: shape)

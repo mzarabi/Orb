@@ -100,9 +100,14 @@ extension SettingsItem {
         keywords: "color warning critical orange red yellow magenta contrast color blind accessibility")
     static let popoverBackground = SettingsItem(
         tab: .appearance, section: "Popover", title: "Background",
-        keywords: "glass frosted blur solid opaque transparent material")
+        keywords: "glass clear frosted blur solid opaque transparent material")
 
-    static let all: [SettingsItem] = [accent, alertPalette, popoverBackground,
+    static let glassTint = SettingsItem(
+        tab: .appearance, section: "Popover", title: "Glass tint",
+        subtitle: "Dims the clear glass so text is easier to read.",
+        keywords: "tint scrim dim contrast readable transparency")
+
+    static let all: [SettingsItem] = [accent, glassTint, alertPalette, popoverBackground,
         launchAtLogin, displayMode, metric, updateSpeed, networkUnit,
         alertsCPU, cpuSensitivity, alertsMemory, alertsThermal, appCount,
     ]

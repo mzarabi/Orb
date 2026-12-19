@@ -4,6 +4,7 @@ import SwiftUI
 /// breakdown beside it, a graph card stretched over the history there is, and, for CPU and
 /// Memory, the apps using the most.
 struct DetailPage: View {
+    @Environment(\.orbAccent) private var accent
     let kind: MetricKind
     let model: AppModel
     /// Room to spare on the page, which the graph takes.
@@ -81,7 +82,7 @@ struct DetailPage: View {
 
     private static let processHeroHeight: CGFloat = 120
 
-    private var tint: Color { store.summary(for: kind).tint ?? .accentColor }
+    private var tint: Color { store.summary(for: kind).tint ?? accent }
 
     private var segments: [RingSegment] {
         switch kind {
@@ -299,12 +300,13 @@ private struct KeyRow: View {
 /// Network has two rates rather than a share of something, so it gets two big values
 /// instead of a ring, colored like their lines in the graph.
 private struct NetworkHero: View {
+    @Environment(\.orbAccent) private var accent
     let rate: NetworkRate?
     let unit: NetworkUnit
 
     var body: some View {
         HStack(spacing: 10) {
-            block("Download", value: rate?.down, color: .accentColor)
+            block("Download", value: rate?.down, color: accent)
             block("Upload", value: rate?.up, color: .purple)
         }
     }
@@ -402,6 +404,7 @@ private struct TopApps: View {
 }
 
 private struct AppRow: View {
+    @Environment(\.orbAccent) private var accent
     let entry: ProcessEntry
     let share: Double
     let text: String
@@ -418,7 +421,7 @@ private struct AppRow: View {
                 GeometryReader { proxy in
                     ZStack(alignment: .leading) {
                         Capsule().fill(.primary.opacity(0.1))
-                        Capsule().fill(Color.accentColor)
+                        Capsule().fill(accent)
                             .frame(width: max(proxy.size.width * share, 3))
                     }
                 }

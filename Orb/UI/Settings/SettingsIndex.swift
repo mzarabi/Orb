@@ -90,7 +90,23 @@ extension SettingsItem {
         subtitle: "How many apps the CPU and Memory pages list.",
         keywords: "processes top using most number")
 
-    static let all: [SettingsItem] = [
+    static let accent = SettingsItem(
+        tab: .appearance, section: "Colors", title: "Accent color",
+        subtitle: "The color of the rings, bars and graphs in the popover. The menu bar icon stays monochrome.",
+        keywords: "color theme blue purple pink green graphite tint")
+    static let alertPalette = SettingsItem(
+        tab: .appearance, section: "Colors", title: "Alert colors",
+        subtitle: "The colors the orb takes on when something needs your attention. A short label always says what.",
+        keywords: "color warning critical orange red yellow magenta contrast color blind accessibility")
+    static let popoverBackground = SettingsItem(
+        tab: .appearance, section: "Popover", title: "Background",
+        keywords: "glass solid opaque transparent material")
+    static let popoverDensity = SettingsItem(
+        tab: .appearance, section: "Popover", title: "Spacing",
+        subtitle: "Applies the next time the popover opens.",
+        keywords: "density compact comfortable padding size")
+
+    static let all: [SettingsItem] = [accent, alertPalette, popoverBackground, popoverDensity,
         launchAtLogin, displayMode, metric, updateSpeed, networkUnit,
         alertsCPU, cpuSensitivity, alertsMemory, alertsThermal, appCount,
     ]

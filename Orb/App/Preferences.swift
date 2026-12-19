@@ -1,5 +1,6 @@
-import Foundation
+import AppKit
 import Observation
+import SwiftUI
 
 enum DisplayMode: String, CaseIterable, Identifiable {
     case glyph, number, spark
@@ -84,6 +85,49 @@ enum CPUSensitivity: String, CaseIterable, Identifiable {
     }
 }
 
+enum AccentChoice: String, CaseIterable, Identifiable {
+    case system, blue, purple, pink, green, graphite
+    var id: Self { self }
+    var title: String { self == .system ? "System" : rawValue.capitalized }
+
+    var color: Color {
+        switch self {
+        case .system: .accentColor
+        case .blue: .blue
+        case .purple: .purple
+        case .pink: .pink
+        case .green: .green
+        case .graphite: .gray
+        }
+    }
+}
+
+/// The two colors the orb uses when something needs attention.
+enum AlertPalette: String, CaseIterable, Identifiable {
+    case standard, highContrast
+    var id: Self { self }
+    var title: String { self == .standard ? "Orange and red" : "Yellow and magenta" }
+
+    var warning: Color { self == .standard ? .orange : .yellow }
+    var critical: Color { self == .standard ? .red : .pink }
+    var warningNS: NSColor { self == .standard ? .systemOrange : .systemYellow }
+    var criticalNS: NSColor { self == .standard ? .systemRed : .systemPink }
+}
+
+enum PopoverBackground: String, CaseIterable, Identifiable {
+    case glass, solid
+    var id: Self { self }
+    var title: String { self == .glass ? "Glass" : "Solid" }
+}
+
+enum PopoverDensity: String, CaseIterable, Identifiable {
+    case comfortable, compact
+    var id: Self { self }
+    var title: String { rawValue.capitalized }
+    var padding: CGFloat { self == .comfortable ? 16 : 12 }
+    var spacing: CGFloat { self == .comfortable ? 16 : 10 }
+}
+
 @Observable
 final class Preferences {
     private let defaults: UserDefaults
@@ -98,6 +142,11 @@ final class Preferences {
     var alertsThermal: Bool { didSet { defaults.set(alertsThermal, forKey: "alertsThermal") } }
     /// How many apps the CPU and Memory pages list.
     var appCount: Int { didSet { defaults.set(appCount, forKey: "appCount") } }
+
+    var accent: AccentChoice { didSet { defaults.set(accent.rawValue, forKey: "accent") } }
+    var alertPalette: AlertPalette { didSet { defaults.set(alertPalette.rawValue, forKey: "alertPalette") } }
+    var popoverBackground: PopoverBackground { didSet { defaults.set(popoverBackground.rawValue, forKey: "popoverBackground") } }
+    var popoverDensity: PopoverDensity { didSet { defaults.set(popoverDensity.rawValue, forKey: "popoverDensity") } }
 
     static let appCounts = [3, 5, 10]
 
@@ -115,6 +164,10 @@ final class Preferences {
         alertsCPU = defaults.object(forKey: "alertsCPU") as? Bool ?? true
         alertsMemory = defaults.object(forKey: "alertsMemory") as? Bool ?? true
         alertsThermal = defaults.object(forKey: "alertsThermal") as? Bool ?? true
+        accent = defaults.string(forKey: "accent").flatMap(AccentChoice.init) ?? .system
+        alertPalette = defaults.string(forKey: "alertPalette").flatMap(AlertPalette.init) ?? .standard
+        popoverBackground = defaults.string(forKey: "popoverBackground").flatMap(PopoverBackground.init) ?? .glass
+        popoverDensity = defaults.string(forKey: "popoverDensity").flatMap(PopoverDensity.init) ?? .comfortable
         let count = defaults.integer(forKey: "appCount")
         appCount = Self.appCounts.contains(count) ? count : 5
     }

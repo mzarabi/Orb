@@ -124,4 +124,11 @@ struct TemperatureTests {
         }
         #expect(result == nil)
     }
+
+    @MainActor @Test func alertPalettesKeepWarningAndCriticalApart() {
+        for palette in AlertPalette.allCases {
+            #expect(palette.warning != palette.critical)
+            #expect(palette.warningNS != palette.criticalNS)
+        }
+    }
 }

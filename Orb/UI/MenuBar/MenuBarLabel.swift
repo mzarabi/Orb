@@ -11,6 +11,7 @@ struct MenuBarState: Equatable {
     var sparkFloor: Double
     var sparkBottom: Double = 0
     var attention: Attention?
+    var palette: AlertPalette
 
     init(store: MetricsStore, preferences: Preferences) {
         mode = preferences.displayMode
@@ -18,6 +19,7 @@ struct MenuBarState: Equatable {
         level = OrbLevel.fill(for: store.smoothedCPU ?? 0)
         sparkFloor = 10_000
         attention = store.attention
+        palette = store.alertPalette
         switch metric {
         case .cpu:
             text = store.smoothedCPU.map(Format.percent) ?? "–"
@@ -83,8 +85,8 @@ enum MenuBarImage {
         // resolve against the menu bar's own appearance when the image is drawn.
         let color: NSColor = switch state.attention?.severity {
         case nil: .black
-        case .warning: .systemOrange
-        case .critical: .systemRed
+        case .warning: state.palette.warningNS
+        case .critical: state.palette.criticalNS
         }
         let image = NSImage(size: NSSize(width: width, height: height), flipped: false) { _ in
             color.set()

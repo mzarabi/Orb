@@ -19,6 +19,8 @@ final class AppModel {
             store.networkUnit = preferences.networkUnit
             store.attentionConfig = preferences.attentionConfig
             store.appCount = preferences.appCount
+            store.accent = preferences.accent
+            store.alertPalette = preferences.alertPalette
         } onChange: { [weak self] in
             Task { @MainActor in self?.syncStore() }
         }

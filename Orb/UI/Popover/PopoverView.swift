@@ -15,11 +15,13 @@ struct PopoverView: View {
         }
     }
 
-    static let padding: CGFloat = 16
     static let width: CGFloat = 320
     static let cornerRadius: CGFloat = 18
 
     let model: AppModel
+    /// Taken when the popover opens, since the page heights are measured with it.
+    private let density: PopoverDensity
+    private let padding: CGFloat
     /// The height the card is heading for, padding included, so the window can make room.
     var onHeightChange: (CGFloat) -> Void = { _ in }
     @State private var page: MetricKind?
@@ -37,6 +39,8 @@ struct PopoverView: View {
 
     init(model: AppModel, page: MetricKind? = nil, onHeightChange: @escaping (CGFloat) -> Void = { _ in }) {
         self.model = model
+        density = model.preferences.popoverDensity
+        padding = density.padding
         self.onHeightChange = onHeightChange
         _page = State(initialValue: page)
         _shownDetail = State(initialValue: page)
@@ -44,7 +48,7 @@ struct PopoverView: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            Overview(model: model) { go($0) }
+            Overview(model: model, spacing: density.spacing) { go($0) }
                 .modifier(PageHeight { report($0, for: nil) })
                 .environment(\.isSharedSource, page == nil)
                 .compositingGroup()
@@ -67,12 +71,13 @@ struct PopoverView: View {
             }
         }
         .environment(\.pageNamespace, pages)
-        .padding(Self.padding)
+        .environment(\.orbAccent, model.store.accent.color)
+        .padding(padding)
         // The card's height is set from the page being shown rather than taken from the
         // content, which holds both pages while they change; that way it moves smoothly.
         .frame(width: Self.width, height: cardHeight, alignment: .topLeading)
         .clipShape(.rect(cornerRadius: Self.cornerRadius))
-        .glassEffect(.regular, in: .rect(cornerRadius: Self.cornerRadius))
+        .modifier(CardBackground(solid: model.preferences.popoverBackground == .solid))
         .shadow(color: .black.opacity(0.2), radius: 12, y: 4)
         .onAppear { model.sampler.page = page }
         .onChange(of: page) { _, page in model.sampler.page = page }
@@ -107,7 +112,7 @@ struct PopoverView: View {
     /// for them. Only the page being shown (or the overview, which it follows) sets the height.
     private func report(_ height: CGFloat, for reporter: MetricKind?) {
         guard height > 0, reporter == nil || reporter == shownDetail else { return }
-        heights[reporter] = (height + Self.padding * 2).rounded()
+        heights[reporter] = (height + padding * 2).rounded()
         if let overview = heights[nil] {
             if let reporter {
                 let natural = heights[reporter, default: 0] - graphExtra
@@ -182,7 +187,7 @@ extension MetricsStore {
 
     private func tint(for reason: Attention.Reason) -> Color? {
         guard let attention, attention.reason == reason else { return nil }
-        return attention.severity == .critical ? .red : .orange
+        return attention.severity == .critical ? alertPalette.critical : alertPalette.warning
     }
 }
 
@@ -249,6 +254,7 @@ private struct PageHeight: ViewModifier {
 extension EnvironmentValues {
     /// Links an overview ring or tile to the matching part of its detail page, so one grows
     /// into the other when the page changes.
+    @Entry var orbAccent = Color.accentColor
     @Entry var pageNamespace: Namespace.ID?
     /// Whether this page is the one shown, so its shared elements set the frame the other
     /// page's follow.
@@ -287,5 +293,22 @@ extension View {
     func ringTextVisible(_ visible: Bool) -> some View {
         opacity(visible ? 1 : 0)
             .animation(visible ? .easeOut(duration: 0.2).delay(0.12) : .easeOut(duration: 0.08), value: visible)
+    }
+}
+
+/// The card's surface: the system's glass, or an opaque window-colored fill with an edge.
+private struct CardBackground: ViewModifier {
+    let solid: Bool
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: PopoverView.cornerRadius)
+        if solid {
+            content
+                .background(.windowBackground, in: shape)
+                .overlay(shape.strokeBorder(.primary.opacity(0.15), lineWidth: 1))
+                .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
+        } else {
+            content.glassEffect(.regular, in: shape)
+        }
     }
 }

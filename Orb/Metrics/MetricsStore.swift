@@ -23,6 +23,8 @@ final class MetricsStore {
     var networkUnit = NetworkUnit.bytes
     var attentionConfig = AttentionConfig()
     var appCount = 5
+    var accent = AccentChoice.system
+    var alertPalette = AlertPalette.standard
 
     private(set) var cpuHistory = History(capacity: historyLength)
     private(set) var memoryHistory = History(capacity: historyLength)

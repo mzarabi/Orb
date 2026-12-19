@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum SettingsTab: Int, CaseIterable, Identifiable {
-    case general, menuBar, about
+    case general, menuBar, appearance, about
 
     var id: Int { rawValue }
 
@@ -9,6 +9,7 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
         switch self {
         case .general: "General"
         case .menuBar: "Menu Bar"
+        case .appearance: "Appearance"
         case .about: "About"
         }
     }
@@ -17,6 +18,7 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
         switch self {
         case .general: "gearshape.fill"
         case .menuBar: "menubar.rectangle"
+        case .appearance: "paintpalette.fill"
         case .about: "info"
         }
     }
@@ -25,32 +27,33 @@ enum SettingsTab: Int, CaseIterable, Identifiable {
         switch self {
         case .general: .gray
         case .menuBar: .blue
+        case .appearance: .pink
         case .about: .teal
         }
     }
 
     var keywords: String {
         switch self {
-        case .general, .menuBar: ""
+        case .general, .menuBar, .appearance: ""
         case .about: "version github source code license mit issue bug report feedback"
         }
     }
 
     var filtersRows: Bool {
         switch self {
-        case .general, .menuBar: true
+        case .general, .menuBar, .appearance: true
         case .about: false
         }
     }
 
     var sectionTitle: String {
         switch self {
-        case .general, .menuBar: "Settings"
+        case .general, .menuBar, .appearance: "Settings"
         case .about: "Orb"
         }
     }
 
-    static let groups: [[SettingsTab]] = [[.general, .menuBar], [.about]]
+    static let groups: [[SettingsTab]] = [[.general, .menuBar, .appearance], [.about]]
 }
 
 @Observable
@@ -108,6 +111,7 @@ struct SettingsRootView: View {
         switch navigation.selection {
         case .general: GeneralSettingsView(preferences: preferences)
         case .menuBar: MenuBarSettingsView(preferences: preferences)
+        case .appearance: AppearanceSettingsView(preferences: preferences)
         case .about: AboutSettingsView()
         }
     }

@@ -4,12 +4,13 @@ import SwiftUI
 /// temperature, and tiles for network and disk. Everything opens its detail page.
 struct Overview: View {
     let model: AppModel
+    var spacing: CGFloat = 16
     let open: (MetricKind) -> Void
 
     private var store: MetricsStore { model.store }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: spacing) {
             StatusHeader(store: store, open: open)
             HStack(spacing: 0) {
                 ForEach([MetricKind.cpu, .memory, .temperature]) { kind in
@@ -67,11 +68,12 @@ private struct StatusHeader: View {
 
 /// The orb from the menu bar, drawn large: glass, with liquid at the current CPU load.
 private struct BigOrb: View {
+    @Environment(\.orbAccent) private var accent
     var level: Double
     var tint: Color?
 
     var body: some View {
-        let color = tint ?? .accentColor
+        let color = tint ?? accent
         ZStack {
             Circle().fill(color.opacity(0.08))
             Liquid(level: max(level, OrbLevel.sliver))
@@ -121,11 +123,12 @@ extension MetricsStore {
     }
 
     var attentionColor: Color? {
-        attention.map { $0.severity == .critical ? .red : .orange }
+        attention.map { $0.severity == .critical ? alertPalette.critical : alertPalette.warning }
     }
 }
 
 private struct RingGauge: View {
+    @Environment(\.orbAccent) private var accent
     let kind: MetricKind
     let reading: RingReading
     let action: () -> Void
@@ -138,7 +141,7 @@ private struct RingGauge: View {
                     Circle().stroke(.quaternary, lineWidth: 7)
                     Circle()
                         .trim(from: 0, to: reading.fraction)
-                        .stroke(reading.tint ?? .accentColor, style: StrokeStyle(lineWidth: 7, lineCap: .round))
+                        .stroke(reading.tint ?? accent, style: StrokeStyle(lineWidth: 7, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                     Text(reading.text)
                         .font(.system(size: reading.text.count > 4 ? 12 : 15, weight: .semibold))
@@ -202,6 +205,7 @@ private struct Tile<Accessory: View>: View {
 
 /// Download and upload, with the last minute of download as a soft graph along the bottom.
 private struct NetworkTile: View {
+    @Environment(\.orbAccent) private var accent
     let store: MetricsStore
     let action: () -> Void
 
@@ -210,8 +214,8 @@ private struct NetworkTile: View {
         let line = Sparkline(values: values, floor: 10_000, capacity: MetricsStore.sparkLength)
         Tile(kind: .network, symbol: "arrow.up.arrow.down", summary: store.summary(for: .network), action: action) {
             ZStack {
-                SparklineArea(line: line).fill(Color.accentColor.opacity(0.18))
-                line.stroke(Color.accentColor, style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round))
+                SparklineArea(line: line).fill(accent.opacity(0.18))
+                line.stroke(accent, style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round))
             }
             .frame(height: 26)
             .accessibilityHidden(true)
@@ -221,6 +225,7 @@ private struct NetworkTile: View {
 
 /// Free space, with a bar showing how full the disk is.
 private struct DiskTile: View {
+    @Environment(\.orbAccent) private var accent
     let store: MetricsStore
     let action: () -> Void
 
@@ -229,7 +234,7 @@ private struct DiskTile: View {
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
                     Capsule().fill(.primary.opacity(0.12))
-                    Capsule().fill(Color.accentColor)
+                    Capsule().fill(accent)
                         .frame(width: proxy.size.width * (store.disk?.fraction ?? 0))
                 }
             }

@@ -6,6 +6,8 @@ import SwiftUI
 struct DetailPage: View {
     let kind: MetricKind
     let model: AppModel
+    /// Room to spare on the page, which the graph takes.
+    var extraGraphHeight: CGFloat = 0
     let back: () -> Void
 
     private var store: MetricsStore { model.store }
@@ -73,8 +75,11 @@ struct DetailPage: View {
                 }
                 Spacer(minLength: 0)
             }
+            .frame(minHeight: kind == .cpu || kind == .memory ? Self.processHeroHeight : nil)
         }
     }
+
+    private static let processHeroHeight: CGFloat = 120
 
     private var tint: Color { store.summary(for: kind).tint ?? .accentColor }
 
@@ -168,11 +173,10 @@ struct DetailPage: View {
             .padding(.horizontal, 12)
             AreaGraph(main: history.main.suffix(count), secondary: history.secondary?.suffix(count),
                       color: tint, ceiling: history.ceiling, floor: history.floor, bottom: history.bottom)
-                .frame(height: 54)
+                .frame(height: 54 + extraGraphHeight)
         }
         .padding(.top, 10)
-        .shared(.card(kind))
-        .background(.primary.opacity(0.06), in: .rect(cornerRadius: 14))
+        .background(.primary.opacity(0.11), in: .rect(cornerRadius: 14))
         .clipShape(.rect(cornerRadius: 14))
     }
 
@@ -312,7 +316,7 @@ private struct NetworkHero: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.primary.opacity(0.06), in: .rect(cornerRadius: 14))
+        .background(.primary.opacity(0.11), in: .rect(cornerRadius: 14))
         .accessibilityElement(children: .combine)
     }
 }
@@ -349,7 +353,7 @@ private struct AreaGraph: View {
 // MARK: - Apps
 
 /// The five apps using the most CPU or memory, each with a bar showing its share relative to
-/// the top one, and a way into Activity Monitor for the rest.
+/// the top one.
 private struct TopApps: View {
     let kind: MetricKind
     let entries: [ProcessEntry]?
@@ -378,16 +382,10 @@ private struct TopApps: View {
                         .accessibilityHidden(true)
                 }
             }
-            Button("Open Activity Monitor") {
-                NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: "/System/Applications/Utilities/Activity Monitor.app"),
-                                                   configuration: NSWorkspace.OpenConfiguration())
-            }
-            .buttonStyle(.link)
-            .font(.callout)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.primary.opacity(0.06), in: .rect(cornerRadius: 14))
+        .background(.primary.opacity(0.11), in: .rect(cornerRadius: 14))
     }
 
     private func value(_ entry: ProcessEntry) -> Double {

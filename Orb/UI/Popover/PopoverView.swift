@@ -13,25 +13,46 @@ struct PopoverView: View {
     /// The height the card is heading for, padding included, so the window can make room.
     var onHeightChange: (CGFloat) -> Void = { _ in }
     @State private var page: MetricKind?
+    /// The detail page in the tree. It stays after `page` goes back to nil until it has faded
+    /// out, so it can fade rather than be removed.
+    @State private var shownDetail: MetricKind?
     @State private var cardHeight: CGFloat?
+    /// Each page's natural height, keyed by page (nil is the overview).
+    @State private var heights: [MetricKind?: CGFloat] = [:]
+    /// How much taller than its own content the card is for the shorter pages, which their
+    /// graph fills.
+    @State private var graphExtra: CGFloat = 0
     @Namespace private var pages
 
     init(model: AppModel, page: MetricKind? = nil, onHeightChange: @escaping (CGFloat) -> Void = { _ in }) {
         self.model = model
         self.onHeightChange = onHeightChange
         _page = State(initialValue: page)
+        _shownDetail = State(initialValue: page)
     }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            if let page {
-                DetailPage(kind: page, model: model) { self.page = nil }
-                    .transition(Self.pageTransition)
-                    .modifier(PageHeight { reportHeight($0, for: page) })
-            } else {
-                Overview(model: model) { page = $0 }
-                    .transition(Self.pageTransition)
-                    .modifier(PageHeight { reportHeight($0, for: nil) })
+            Overview(model: model) { go($0) }
+                .modifier(PageHeight { report($0, for: nil) })
+                .environment(\.isSharedSource, page == nil)
+                .compositingGroup()
+                .opacity(page == nil ? 1 : 0)
+                .animation(page == nil ? Self.fadeIn : Self.fade, value: page)
+                .allowsHitTesting(page == nil)
+                .accessibilityHidden(page != nil)
+            if let shownDetail {
+                DetailPage(kind: shownDetail, model: model, extraGraphHeight: graphExtra) { go(nil) }
+                    .id(shownDetail)
+                    .modifier(PageHeight { report($0, for: shownDetail) })
+                    .environment(\.isSharedSource, page != nil)
+                    .compositingGroup()
+                    .opacity(page == nil ? 0 : 1)
+                    .animation(Self.fade, value: page)
+                    .allowsHitTesting(page != nil)
+                    .accessibilityHidden(page == nil)
+                    .transition(.opacity)
+                    .zIndex(1)
             }
         }
         .environment(\.pageNamespace, pages)
@@ -42,29 +63,59 @@ struct PopoverView: View {
         .clipShape(.rect(cornerRadius: Self.cornerRadius))
         .glassEffect(.regular, in: .rect(cornerRadius: Self.cornerRadius))
         .shadow(color: .black.opacity(0.2), radius: 12, y: 4)
-        // The ring or tile that was clicked grows into the page's ring or graph, and the rest
-        // crossfades. Going back shrinks it into place again.
-        .animation(.spring(Self.pageSpring), value: page)
         .onAppear { model.sampler.page = page }
         .onChange(of: page) { _, page in model.sampler.page = page }
     }
 
-    /// The page going away leaves at once and the new one fades in, while the clicked ring or
-    /// tile grows into place. Fading the old page out too leaves it showing through the card
-    /// as it shrinks, and its tiles flash.
-    private static let pageTransition = AnyTransition.asymmetric(insertion: .opacity, removal: .identity)
+    /// The overview coming back waits for the card to grow, so its bottom tiles aren't swept
+    /// by the card's edge as they fade in.
+    private static let fadeIn = Animation.easeInOut(duration: 0.28).delay(0.14)
+    private static let fade = Animation.easeInOut(duration: 0.24)
 
-    /// Only the page being shown sets the height. The one going away is still laid out during
-    /// the change and still reports; read `page` here, not when the view was made, or a stale
-    /// report from the overview pulls the card back up to its height.
-    private func reportHeight(_ height: CGFloat, for reporter: MetricKind?) {
-        let height = (height + Self.padding * 2).rounded()
-        guard reporter == page, height != cardHeight else { return }
+    private func go(_ target: MetricKind?) {
+        withAnimation(.spring(Self.pageSpring)) {
+            if let target {
+                if target != shownDetail { graphExtra = 0 }
+                shownDetail = target
+            }
+            page = target
+        }
+        fitCard()
+        guard target == nil else { return }
+        let settled = Self.pageSpring.settlingDuration + 0.1
+        DispatchQueue.main.asyncAfter(deadline: .now() + settled) {
+            if page == nil { shownDetail = nil }
+        }
+    }
+
+    /// Pages that are shorter than the overview keep its height, so the card doesn't resize
+    /// for them. Only the page being shown (or the overview, which it follows) sets the height.
+    private func report(_ height: CGFloat, for reporter: MetricKind?) {
+        heights[reporter] = (height + Self.padding * 2).rounded()
+        if let overview = heights[nil] {
+            if let reporter {
+                let natural = heights[reporter, default: 0] - graphExtra
+                let extra = max(0, overview - natural)
+                if extra != graphExtra { graphExtra = extra }
+            }
+        }
+        if reporter == page || reporter == nil { fitCard() }
+    }
+
+    private func fitCard() {
+        guard let own = heights[page] else { return }
+        setHeight(max(own, heights[nil] ?? 0))
+    }
+
+    private func setHeight(_ height: CGFloat) {
+        guard height != cardHeight else { return }
         onHeightChange(height)
         if cardHeight == nil {
             cardHeight = height
         } else {
-            withAnimation(.spring(Self.pageSpring)) { cardHeight = height }
+            let shrinking = height < (cardHeight ?? 0)
+            let spring = Animation.spring(Self.pageSpring)
+            withAnimation(shrinking ? spring.delay(0.14) : spring) { cardHeight = height }
         }
     }
 }
@@ -172,6 +223,9 @@ extension EnvironmentValues {
     /// Links an overview ring or tile to the matching part of its detail page, so one grows
     /// into the other when the page changes.
     @Entry var pageNamespace: Namespace.ID?
+    /// Whether this page is the one shown, so its shared elements set the frame the other
+    /// page's follow.
+    @Entry var isSharedSource = true
 }
 
 /// The part of a page that stands for a metric on both levels: its ring, or its graph card.
@@ -183,10 +237,11 @@ enum SharedElement: Hashable {
 private struct SharedGeometry: ViewModifier {
     let element: SharedElement
     @Environment(\.pageNamespace) private var namespace
+    @Environment(\.isSharedSource) private var isSource
 
     func body(content: Content) -> some View {
         if let namespace {
-            content.matchedGeometryEffect(id: element, in: namespace)
+            content.matchedGeometryEffect(id: element, in: namespace, isSource: isSource)
         } else {
             content
         }

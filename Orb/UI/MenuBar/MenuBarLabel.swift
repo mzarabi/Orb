@@ -44,7 +44,7 @@ struct MenuBarState: Equatable {
             // never the only cue.
             text = Self.attentionText(attention, store: store)
             spark = []
-            level = attention.reason == .cpu ? 1 : level
+            level = 1
             return
         }
         // Only what's drawn counts for redrawing: in glyph mode the text and graph don't matter.
@@ -55,7 +55,7 @@ struct MenuBarState: Equatable {
     private static func attentionText(_ attention: Attention, store: MetricsStore) -> String {
         switch attention.reason {
         case .cpu: store.smoothedCPU.map(Format.percent) ?? "CPU"
-        case .memory: "Mem"
+        case .memory: "RAM"
         case .thermal: store.temperature.map { Format.degrees($0.average) } ?? "Hot"
         }
     }

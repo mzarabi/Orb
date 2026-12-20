@@ -66,7 +66,7 @@ struct MenuBarState: Equatable {
 /// (SwiftUI's ImageRenderer would be simpler but costs a GPU render pass for every update.)
 enum MenuBarImage {
     static let height: CGFloat = 18
-    static let glyphSize: CGFloat = 15
+    static let glyphSize: CGFloat = 16
     static let spacing: CGFloat = 4
     static let sparkSize = CGSize(width: 30, height: 11)
     static let font = NSFont.monospacedDigitSystemFont(ofSize: 12.5, weight: .medium)

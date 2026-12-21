@@ -43,12 +43,14 @@ Built in Swift and SwiftUI for macOS 26. Orb needs no permissions, makes no netw
 
 ## Get started
 
-1. **Install.** Build from source; you need Xcode 26 and XcodeGen:
+1. **Install** (Apple Silicon only) with Homebrew:
    ```sh
-   brew install xcodegen
-   git clone https://github.com/mzarabi/Orb.git && cd Orb
-   make install          # builds a Release copy into /Applications and launches it
+   brew install --cask mzarabi/tap/orb
+   open -a Orb
    ```
+   Needs macOS 26+ and [Homebrew](https://brew.sh). Update with `brew upgrade --cask`. If you built Orb from source before, delete `/Applications/Orb.app` first.
+
+   Orb is signed with a self-signed certificate and is **not notarized by Apple**, so Apple has not checked it for malware. Installing clears the macOS quarantine flag so it can open. Install it only if you trust the source.
 2. **Look at the menu bar.** The orb is there. Click it.
 3. **Make it yours** in [Settings](#settings): click the gear in the popover, or right-click the orb.
 
@@ -92,6 +94,7 @@ make test       # generate the project and run unit tests
 make lint       # SwiftLint, strict (brew install swiftlint)
 make run        # build and launch
 make install    # Release build into /Applications, then launch it
+make release    # publish a GitHub release and update the Homebrew cask
 make perf       # CPU and memory of the running app, against its budget
 make generate   # just regenerate Orb.xcodeproj from project.yml
 make clean      # delete build output and the generated project

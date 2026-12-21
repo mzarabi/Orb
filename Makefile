@@ -18,7 +18,7 @@ log=$$(mktemp); $(XCB) $(1) >$$log 2>&1; status=$$?; \
 grep -E "$(2)" $$log | grep -v -e SourcePackages -e iOSSimulator; rm -f $$log; exit $$status
 endef
 
-.PHONY: generate build test lint run install perf clean
+.PHONY: generate build test lint run install perf clean release
 
 generate:
 	@xcodegen generate -q
@@ -50,6 +50,10 @@ install: generate
 # CPU and memory of the running app against its budget (0.3% CPU, 40 MB). Use after make install.
 perf:
 	@scripts/perf.sh
+
+# Publish a GitHub release and update the Homebrew cask. DRY_RUN=1 only builds the zip.
+release: generate
+	@SIGN_IDENTITY="$(SIGN_IDENTITY)" scripts/release.sh Orb "arm64"
 
 clean:
 	rm -rf build Orb.xcodeproj

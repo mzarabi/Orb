@@ -57,8 +57,9 @@ final class StatusItemController: NSObject {
         lastState = state
         let image = MenuBarImage.image(for: state)
         // A fixed length (rather than variableLength) stops AppKit re-laying out the menu bar
-        // item on every update; it only changes when the display mode does.
-        let length = image.size.width + 10
+        // item on every update; it only changes when the display mode does. The orb alone takes
+        // the same square slot as other icons.
+        let length = image.size.width == MenuBarImage.glyphSize ? NSStatusItem.squareLength : image.size.width + 10
         if item.length != length { item.length = length }
         item.button?.image = image
     }

@@ -7,9 +7,9 @@ export DEVELOPER_DIR ?= /Applications/Xcode.app/Contents/Developer
 SIGN_IDENTITY ?= -
 -include Local.mk
 
-XCB = xcodebuild -scheme Orb -destination 'platform=macOS' -derivedDataPath build \
+XCB = xcodebuild -scheme Orb -destination 'platform=macOS' -derivedDataPath build.noindex \
 	CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$(SIGN_IDENTITY)"
-APP = build/Build/Products/Debug/Orb.app
+APP = build.noindex/Build/Products/Debug/Orb.app
 
 # Run xcodebuild, show only the lines matching $(2), and exit with xcodebuild's own status so a
 # failed build stops make (a plain pipe into grep would hide the failure).
@@ -43,7 +43,7 @@ install: generate
 	@osascript -e 'quit app "Orb"' 2>/dev/null || true
 	@while pgrep -xq Orb; do sleep 0.2; done
 	@rm -rf /Applications/Orb.app
-	@ditto build/Build/Products/Release/Orb.app /Applications/Orb.app
+	@ditto build.noindex/Build/Products/Release/Orb.app /Applications/Orb.app
 	@echo "Installed to /Applications/Orb.app"
 	@open /Applications/Orb.app
 
@@ -56,4 +56,4 @@ release: generate
 	@SIGN_IDENTITY="$(SIGN_IDENTITY)" scripts/release.sh Orb "arm64"
 
 clean:
-	rm -rf build Orb.xcodeproj
+	rm -rf build.noindex Orb.xcodeproj

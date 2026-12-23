@@ -62,15 +62,15 @@ extension SettingsItem {
 
     static let cpuSensitivity = SettingsItem(
         tab: .menuBar, section: "Alerts", title: "CPU",
-        subtitle: "How busy the CPU has to stay for five seconds before its tube turns orange. Flat out, above 97%, turns it red.",
+        subtitle: "Turns the tube orange when busy for five seconds.",
         keywords: "processor threshold percent load sensitivity warning notify attention")
     static let memorySensitivity = SettingsItem(
         tab: .menuBar, section: "Alerts", title: "Memory",
-        subtitle: "How full memory has to stay for five seconds before its tube turns orange. High memory pressure turns it orange at once, and turns it red when critical.",
+        subtitle: "Turns the tube orange when nearly full for five seconds.",
         keywords: "ram pressure threshold percent used full sensitivity warning notify attention")
     static let alertsThermal = SettingsItem(
         tab: .menuBar, section: "Alerts", title: "Running hot",
-        subtitle: "Turn both tubes orange or red when the Mac is getting too hot.",
+        subtitle: "Turns both tubes orange or red when the Mac is too hot.",
         keywords: "temperature thermal heat warning notify attention")
 
     static let appCount = SettingsItem(

@@ -1,6 +1,6 @@
 included:
-  - Orb
-  - OrbTests
+  - Vial
+  - VialTests
   - scripts
 
 # The default rule set is kept, with the rules that fight this codebase's style relaxed.

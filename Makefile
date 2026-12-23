@@ -7,9 +7,9 @@ export DEVELOPER_DIR ?= /Applications/Xcode.app/Contents/Developer
 SIGN_IDENTITY ?= -
 -include Local.mk
 
-XCB = xcodebuild -scheme Orb -destination 'platform=macOS' -derivedDataPath build.noindex \
+XCB = xcodebuild -scheme Vial -destination 'platform=macOS' -derivedDataPath build.noindex \
 	CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$(SIGN_IDENTITY)"
-APP = build.noindex/Build/Products/Debug/Orb.app
+APP = build.noindex/Build/Products/Debug/Vial.app
 
 # Run xcodebuild, show only the lines matching $(2), and exit with xcodebuild's own status so a
 # failed build stops make (a plain pipe into grep would hide the failure).
@@ -34,18 +34,20 @@ lint:
 	@swiftlint lint --quiet --strict
 
 run: build
-	@pkill -x Orb || true
+	@pkill -x Vial || true
 	@open $(APP)
 
 # Release build copied to /Applications, replacing (and relaunching) any running copy.
 install: generate
 	@$(call run_xcb,-configuration Release build,error:|\*\* BUILD)
+	@osascript -e 'quit app "Vial"' 2>/dev/null || true
+	@while pgrep -xq Vial; do sleep 0.2; done
+	@# Vial was called Orb before 0.3.0. Don't leave the old app behind.
 	@osascript -e 'quit app "Orb"' 2>/dev/null || true
-	@while pgrep -xq Orb; do sleep 0.2; done
-	@rm -rf /Applications/Orb.app
-	@ditto build.noindex/Build/Products/Release/Orb.app /Applications/Orb.app
-	@echo "Installed to /Applications/Orb.app"
-	@open /Applications/Orb.app
+	@rm -rf /Applications/Orb.app /Applications/Vial.app
+	@ditto build.noindex/Build/Products/Release/Vial.app /Applications/Vial.app
+	@echo "Installed to /Applications/Vial.app"
+	@open /Applications/Vial.app
 
 # CPU and memory of the running app against its budget (0.3% CPU, 40 MB). Use after make install.
 perf:
@@ -53,7 +55,7 @@ perf:
 
 # Publish a GitHub release and update the Homebrew cask. DRY_RUN=1 only builds the zip.
 release: generate
-	@SIGN_IDENTITY="$(SIGN_IDENTITY)" scripts/release.sh Orb "arm64"
+	@SIGN_IDENTITY="$(SIGN_IDENTITY)" scripts/release.sh Vial "arm64"
 
 clean:
-	rm -rf build.noindex Orb.xcodeproj
+	rm -rf build.noindex Vial.xcodeproj

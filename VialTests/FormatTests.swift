@@ -38,11 +38,6 @@ struct FormatTests {
         #expect(Format.bytes(value) == expected)
     }
 
-    @Test(arguments: [(59.0, "0m"), (720.0, "12m"), (15_120.0, "4h 12m"), (273_600.0, "3d 4h")])
-    func uptime(seconds: Double, expected: String) {
-        #expect(Format.uptime(seconds) == expected)
-    }
-
     @Test(arguments: [(0.0, TubeLevel.sliver), (0.1, TubeLevel.sliver), (0.13, 0.25), (0.4, 0.5), (0.62, 0.5), (0.63, 0.75), (0.95, 1.0)])
     func tubeLevelSnapsToSteps(load: Double, expected: Double) {
         #expect(TubeLevel.fill(for: load) == expected)

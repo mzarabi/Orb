@@ -7,8 +7,6 @@ final class AppModel {
     private var statusItem: StatusItemController?
     private var settings: SettingsWindowController?
     private var settingsOpen = false
-    /// Set by the menu bar item: opens Settings beside the popover and keeps the popover open.
-    var openSettingsFromPopover: () -> Void = {}
     /// Called when the Settings window closes.
     var onSettingsClose: () -> Void = {}
 

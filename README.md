@@ -21,7 +21,7 @@
 ▯▮         orange or red, on the tube that needs you, only when something does
 ```
 
-Click the tubes and a popover opens with one sentence ("All good", "CPU is busy", "Running hot"), rings for CPU, memory and temperature, and tiles for network and disk. Click any of them for the details. The gear in the corner opens Settings.
+Click the tubes and a popover opens with rings for CPU, memory and temperature, and tiles for network and disk. Click any of them for the details. Right-click the tubes for Settings.
 
 ## Why Vial
 
@@ -29,7 +29,7 @@ Click the tubes and a popover opens with one sentence ("All good", "CPU is busy"
 Most stats apps are instrument panels: dozens of modules and walls of numbers. Vial stays monochrome and quiet like every other menu bar icon, and only takes on color when something actually needs your attention.
 
 **Is my Mac OK?**
-The CPU tube turns orange or red when the CPU averages above 85% over ten seconds, the memory tube when memory comes under pressure, and both when the Mac starts running hot. The popover's sentence says which, and takes you straight to the cause. You can turn each alert off and change how sensitive the CPU one is.
+The CPU tube turns orange or red when the CPU averages above 85% over ten seconds, the memory tube when memory comes under pressure, and both when the Mac starts running hot. The popover says which, and takes you straight to the cause. You can turn each alert off and change how sensitive the CPU one is.
 
 **What's using it?**
 The CPU and Memory pages list the apps using the most (five by default), with their helper processes counted as the app (all of a browser's helpers show as the browser). System processes like WindowServer are included.
@@ -51,7 +51,7 @@ Built in Swift and SwiftUI for macOS 26. Vial needs no permissions, makes no net
 
    Vial is signed with a self-signed certificate and is **not notarized by Apple**, so Apple has not checked it for malware. Installing clears the macOS quarantine flag so it can open. Install it only if you trust the source.
 2. **Look at the menu bar.** The tubes are there. Click them.
-3. **Make it yours** in [Settings](#settings): click the gear in the popover, or right-click the tubes.
+3. **Make it yours** in [Settings](#settings): right-click the tubes and choose Settings.
 
 ## What it shows
 

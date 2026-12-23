@@ -50,12 +50,4 @@ nonisolated enum Format {
         if seconds < 60 { return "last \(max(Int(seconds.rounded()), 1)) s" }
         return "last \(Int((seconds / 60).rounded())) min"
     }
-
-    static func uptime(_ seconds: TimeInterval) -> String {
-        let minutes = Int(seconds) / 60
-        let (days, hours, mins) = (minutes / 1440, minutes / 60 % 24, minutes % 60)
-        if days > 0 { return "\(days)d \(hours)h" }
-        if hours > 0 { return "\(hours)h \(mins)m" }
-        return "\(mins)m"
-    }
 }

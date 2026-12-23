@@ -36,19 +36,8 @@ final class StatusItemController: NSObject {
             guard let self, let state = lastState else { return }
             show(state, motion: motion)
         }
-        model.openSettingsFromPopover = { [weak self] in self?.openSettingsBesidePopover() }
         model.onSettingsClose = { [weak self] in self?.close() }
         render()
-    }
-
-    /// Opens Settings next to the card, and leaves the card open so changes show as they're made.
-    private func openSettingsBesidePopover() {
-        var card: NSRect?
-        if let frame = panel?.frame {
-            card = NSRect(x: frame.minX + Self.margin, y: frame.minY + Self.margin,
-                          width: frame.width - Self.margin * 2, height: frame.height - Self.margin)
-        }
-        model.showSettings(avoiding: card)
     }
 
     private func render() {

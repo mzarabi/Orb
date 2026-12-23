@@ -1,5 +1,5 @@
-// Renders the app icon PNGs into the asset catalog: two glass tubes, partly filled with blue
-// liquid, on a cobalt tile.
+// Renders the app icon PNGs into the asset catalog: two glowing tubes leaning together into a V, one
+// magenta and one orange, each partly full, on a near-black tile.
 // Usage: swift scripts/make-icon.swift
 import AppKit
 
@@ -15,68 +15,56 @@ func gradient(_ stops: [(CGColor, CGFloat)]) -> CGGradient {
                locations: stops.map(\.1))!
 }
 
-/// Draws the tile and the two tubes on a 128 grid with y pointing down, like the design mockup.
+/// A tube leaning `degrees` about its base, half full of liquid, with a tinted glowing edge.
+func drawTube(_ cg: CGContext, degrees: CGFloat, liquid: CGColor, edge: CGColor, level: CGFloat) {
+    cg.saveGState()
+    cg.translateBy(x: 64, y: 112)
+    cg.rotate(by: degrees * .pi / 180)
+    cg.translateBy(x: -64, y: -112)
+    let body = CGPath(roundedRect: CGRect(x: 50, y: 14, width: 28, height: 98), cornerWidth: 14, cornerHeight: 14,
+                      transform: nil)
+
+    // Faint glass.
+    cg.setFillColor(color(0xFFFFFF, 0.08))
+    cg.addPath(body)
+    cg.fillPath()
+
+    // Liquid with a gentle swell on top, no highlight.
+    cg.saveGState()
+    cg.addPath(body)
+    cg.clip()
+    let top = level
+    let fill = CGMutablePath()
+    fill.move(to: CGPoint(x: 40, y: top))
+    fill.addCurve(to: CGPoint(x: 88, y: top - 2), control1: CGPoint(x: 52, y: top - 8),
+                  control2: CGPoint(x: 62, y: top + 8))
+    fill.addLine(to: CGPoint(x: 88, y: 120))
+    fill.addLine(to: CGPoint(x: 40, y: 120))
+    fill.closeSubpath()
+    cg.setFillColor(liquid)
+    cg.addPath(fill)
+    cg.fillPath()
+    cg.restoreGState()
+
+    // The glowing edge.
+    cg.setShadow(offset: .zero, blur: 3, color: edge.copy(alpha: 0.7)!)
+    cg.setStrokeColor(edge)
+    cg.setLineWidth(4.5)
+    cg.addPath(body)
+    cg.strokePath()
+    cg.restoreGState()
+}
+
+/// Draws the tile on a 128 grid with y pointing down: two tubes leaning together into a V, one for
+/// CPU (magenta) and one for memory (orange), glowing on a near-black tile.
 func drawTile(_ cg: CGContext) {
-    // Tile.
-    cg.drawLinearGradient(gradient([(color(0x34508C), 0), (color(0x152447), 1)]),
-                          start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: 128), options: [])
-
-    // CPU on the left, memory on the right, each partly full.
-    for (x, level) in [(CGFloat(31), CGFloat(0.5)), (CGFloat(69), CGFloat(0.74))] {
-        let rect = CGRect(x: x, y: 20, width: 28, height: 88)
-
-        // The tube's shadow on the tile.
-        cg.setFillColor(color(0x000000, 0.28))
-        cg.fillEllipse(in: CGRect(x: rect.minX + 2, y: rect.maxY + 1, width: rect.width - 4, height: 7))
-
-        // The glass: mostly clear, so the tile shows through, and brighter at the edges.
-        let body = CGPath(roundedRect: rect, cornerWidth: 14, cornerHeight: 14, transform: nil)
-        cg.saveGState()
-        cg.addPath(body)
-        cg.clip()
-        cg.drawLinearGradient(gradient([(color(0xFFFFFF, 0.5), 0), (color(0xC8D8F4, 0.16), 0.5), (color(0xE3EEFF, 0.42), 1)]),
-                              start: CGPoint(x: rect.minX, y: 0), end: CGPoint(x: rect.maxX, y: 0), options: [])
-        cg.restoreGState()
-
-        // The liquid, with a wave across its surface.
-        let inner = rect.insetBy(dx: 4, dy: 4)
-        let top = inner.maxY - inner.height * level
-        let surface = CGMutablePath()
-        surface.move(to: CGPoint(x: inner.minX, y: top))
-        surface.addQuadCurve(to: CGPoint(x: inner.midX, y: top), control: CGPoint(x: inner.minX + inner.width / 4, y: top - 4))
-        surface.addQuadCurve(to: CGPoint(x: inner.maxX, y: top), control: CGPoint(x: inner.maxX - inner.width / 4, y: top + 4))
-        let liquid = surface.mutableCopy()!
-        liquid.addLine(to: CGPoint(x: inner.maxX, y: inner.maxY))
-        liquid.addLine(to: CGPoint(x: inner.minX, y: inner.maxY))
-        liquid.closeSubpath()
-
-        cg.saveGState()
-        cg.addPath(CGPath(roundedRect: inner, cornerWidth: 10, cornerHeight: 10, transform: nil))
-        cg.clip()
-        cg.addPath(liquid)
-        cg.clip()
-        cg.drawLinearGradient(gradient([(color(0x7FC4FF), 0), (color(0x2F7BEA), 1)]),
-                              start: CGPoint(x: 0, y: top), end: CGPoint(x: 0, y: inner.maxY), options: [])
-        cg.restoreGState()
-        cg.saveGState()
-        cg.addPath(CGPath(roundedRect: inner, cornerWidth: 10, cornerHeight: 10, transform: nil))
-        cg.clip()
-        cg.addPath(surface)
-        cg.setStrokeColor(color(0xBFE6FF, 0.9))
-        cg.setLineWidth(1.6)
-        cg.strokePath()
-        cg.restoreGState()
-
-        // The highlight and the rim.
-        cg.setFillColor(color(0xFFFFFF, 0.55))
-        cg.addPath(CGPath(roundedRect: CGRect(x: rect.minX + 6, y: rect.minY + 12, width: 3, height: 30),
-                          cornerWidth: 1.5, cornerHeight: 1.5, transform: nil))
-        cg.fillPath()
-        cg.setStrokeColor(color(0xFFFFFF, 0.6))
-        cg.setLineWidth(1.6)
-        cg.addPath(body)
-        cg.strokePath()
-    }
+    cg.setFillColor(color(0x17101F))
+    cg.fill(CGRect(x: 0, y: 0, width: 128, height: 128))
+    cg.drawRadialGradient(gradient([(color(0xFF2E7E, 0.25), 0), (color(0xFF2E7E, 0), 1)]),
+                          startCenter: CGPoint(x: 64, y: 0), startRadius: 0,
+                          endCenter: CGPoint(x: 64, y: 0), endRadius: 115, options: [])
+    drawTube(cg, degrees: -24, liquid: color(0xFF2E7E), edge: color(0xFF6FA5), level: 62)
+    drawTube(cg, degrees: 24, liquid: color(0xFF9F2E), edge: color(0xFFC06A), level: 44)
 }
 
 func render(pixels: Int) -> Data {

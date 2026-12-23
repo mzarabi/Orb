@@ -21,7 +21,7 @@
 ▯▮         orange or red, on the tube that needs you, only when something does
 ```
 
-Click the tubes and a popover opens with rings for CPU, memory and temperature, and tiles for network and disk. Click any of them for the details. Right-click the tubes for Settings.
+Click the tubes and a popover opens with everything on one screen: CPU and memory as two tall towers whose liquid rises to the load, each listing the apps using the most, then a network card, then temperature and free disk space. There's nothing more to click. Right-click the tubes for Settings.
 
 ## Why Vial
 
@@ -32,7 +32,7 @@ Most stats apps are instrument panels: dozens of modules and walls of numbers. V
 The CPU tube turns orange or red when the CPU averages above 85% over ten seconds, the memory tube when memory comes under pressure, and both when the Mac starts running hot. The popover says which, and takes you straight to the cause. You can turn each alert off and change how sensitive the CPU one is.
 
 **What's using it?**
-The CPU and Memory pages list the apps using the most (five by default), with their helper processes counted as the app (all of a browser's helpers show as the browser). System processes like WindowServer are included.
+The CPU and Memory towers list the apps using the most (five by default), with their helper processes counted as the app (all of a browser's helpers show as the browser). System processes like WindowServer are included.
 
 **Light.**
 Vial uses under 0.5% of one CPU core and under 40 MB of memory. The process list is only read while you're looking at it, temperatures only when they're on screen or the Mac is running hot, and everything pauses while the displays sleep.
@@ -57,12 +57,12 @@ Built in Swift and SwiftUI for macOS 26. Vial needs no permissions, makes no net
 
 | | Where it comes from | Notes |
 | --- | --- | --- |
-| **CPU** | Mach `host_statistics` | Split into user and system on its page |
+| **CPU** | Mach `host_statistics` | The tower's number |
 | **Memory** | Mach `host_statistics64`, plus swap and the system's memory pressure | "Used" matches Activity Monitor |
 | **Temperature** | The SMC's CPU core sensors | Average and hottest core. Falls back to macOS's thermal state if no sensors are found |
 | **Network** | 64-bit interface counters | Physical interfaces only, so VPN traffic isn't counted twice |
 | **Disk** | Finder's free space, IOKit for reads and writes | Decimal units, like Finder |
-| **Apps** | `/bin/ps` | Only while the CPU or Memory page is open |
+| **Apps** | `/bin/ps` | Only while the popover is open |
 
 The left tube's liquid shows CPU load and the right tube's shows memory "used", which sits high on a healthy Mac, so a high memory tube alone isn't an alert. Temperature has no tube of its own, since it mostly follows CPU. Alerts change the color of the tube they're about and don't move the liquid. The tubes only redraw while a level is changing, so they cost nothing at rest.
 
@@ -70,9 +70,9 @@ The left tube's liquid shows CPU load and the right tube's shows memory "used", 
 
 | Page | What's in it |
 | --- | --- |
-| **General** | Open at login, and how many apps the CPU and Memory pages list (3, 5 or 10). |
+| **General** | Open at login, and how many apps the CPU and Memory towers list (3, 5 or 10). |
 | **Menu Bar** | Network units (bytes or bits). Which alerts are on: busy CPU (above 75%, 85% or 95%), memory pressure and running hot. Update speed: Relaxed (5 s), Normal (2 s) or Live (1 s); with the popover open it's always every second. |
-| **Appearance** | Accent color, alert colors (orange and red, or yellow and magenta), popover background (glass, frosted or solid) and glass tint. |
+| **Appearance** | Accent color, alert colors (orange and red, or yellow and magenta), popover background (Liquid Glass, frosted or solid). |
 | **About** | Version, source code, reporting an issue and the license. |
 
 Opening Vial again from Finder or Spotlight also shows Settings. Vial has a Dock icon only while Settings is open.
@@ -82,7 +82,7 @@ Opening Vial again from Finder or Spotlight also shows Settings. Vial has a Dock
 Vial needs no permissions and makes no network connections.
 
 - **Temperatures** come from the System Management Controller, which macOS doesn't document. Reading it needs no privileges. Vial looks for the CPU core sensors the first time it needs them, so if a future Mac names them differently, the row falls back to the thermal state rather than breaking.
-- **The app list** comes from running `/bin/ps`, because an app without admin rights can't read system processes directly. It runs every 2 seconds, only while a CPU or Memory page is open.
+- **The app list** comes from running `/bin/ps`, because an app without admin rights can't read system processes directly. It runs every 2 seconds, only while the popover is open.
 
 ## Build from source
 
@@ -111,7 +111,7 @@ Vial/
   Metrics/      the metrics store, attention rules, number formatting, tube fill levels
   UI/
     MenuBar/    the status item, the popover's window and the AppKit-drawn menu bar image
-    Popover/    the overview (status, rings, tiles) and the detail pages
+    Popover/    the popover: two towers, the network card and the temperature and disk chips
     Settings/   the sidebar Settings window: General, Menu Bar, Appearance and About pages
 VialTests/       Swift Testing tests for the readers' math, formatting, attention rules,
                 process grouping, history, and live reads of this Mac

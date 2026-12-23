@@ -20,7 +20,6 @@ final class StatusItemController: NSObject {
     private var deactivateObserver: NSObjectProtocol?
     private var outsideClickMonitor: Any?
     private var closedAt: ContinuousClock.Instant?
-    private var shrink: DispatchWorkItem?
 
     init(model: AppModel) {
         self.model = model
@@ -187,7 +186,6 @@ final class StatusItemController: NSObject {
         guard let panel else { return }
         self.panel = nil
         closedAt = .now
-        shrink?.cancel()
         if let resignObserver { NotificationCenter.default.removeObserver(resignObserver) }
         resignObserver = nil
         if let deactivateObserver { NotificationCenter.default.removeObserver(deactivateObserver) }
@@ -196,7 +194,6 @@ final class StatusItemController: NSObject {
         outsideClickMonitor = nil
         item.button?.highlight(false)
         model.sampler.popoverOpen = false
-        model.sampler.page = nil
         NSAnimationContext.runAnimationGroup { context in
             context.duration = 0.12
             panel.animator().alphaValue = 0
@@ -206,22 +203,9 @@ final class StatusItemController: NSObject {
         }
     }
 
-    /// Makes room for the card. The window is transparent, so it grows at once, before the
-    /// card does, and shrinks only once the card has finished shrinking. Nobody sees either.
+    /// Makes room for the card. The window is transparent, so it simply follows the card's height.
     private func fit(cardHeight: CGFloat) {
-        guard let panel else { return }
-        let height = cardHeight + Self.margin
-        shrink?.cancel()
-        if height >= panel.frame.height {
-            panel.setFrame(frame(height: height), display: true)
-            return
-        }
-        let work = DispatchWorkItem { [weak self] in
-            guard let self, let panel = self.panel else { return }
-            panel.setFrame(frame(height: height), display: true)
-        }
-        shrink = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + PopoverView.pageSpring.settlingDuration + 0.1, execute: work)
+        panel?.setFrame(frame(height: cardHeight + Self.margin), display: true)
     }
 
     /// Centered under the menu bar item, kept on screen, with its top just under the menu bar.

@@ -11,20 +11,20 @@ final class Sampler {
     private var lastSample: ContinuousClock.Instant?
     private var displaysAsleep = false
 
-    var popoverOpen = false { didSet { if popoverOpen != oldValue { restart() } } }
-
-    /// The popover page being shown, nil for the overview. The CPU and Memory pages list
-    /// processes, which costs a `ps` run, so it's only done while one of them is open.
-    var page: MetricKind? {
+    /// While the popover is open it lists processes for the CPU and Memory towers, which costs a
+    /// `ps` run every 2 s, so it's only done then.
+    var popoverOpen = false {
         didSet {
-            guard page != oldValue else { return }
-            if !showsProcesses { store.processes = nil }
+            guard popoverOpen != oldValue else { return }
+            if !popoverOpen { store.processes = nil }
+            restart()
             refreshProcesses()
         }
     }
+
     private var processTask: Task<Void, Never>?
     private var lastProcessRead: ContinuousClock.Instant?
-    private var showsProcesses: Bool { popoverOpen && (page == .cpu || page == .memory) }
+    private var showsProcesses: Bool { popoverOpen }
 
     init(store: MetricsStore, preferences: Preferences) {
         self.store = store
@@ -93,7 +93,7 @@ final class Sampler {
     }
 
     /// Lists processes at most every 2 s, never two runs at once. With no list to show yet it
-    /// reads at once, so a page opened right after another one isn't left waiting.
+    /// reads at once, so a popover opened right after another one isn't left waiting.
     private func refreshProcesses() {
         guard showsProcesses, processTask == nil else { return }
         if store.processes != nil, let last = lastProcessRead, ContinuousClock.now - last < .milliseconds(1900) { return }

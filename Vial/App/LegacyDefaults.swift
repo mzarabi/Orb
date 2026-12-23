@@ -8,7 +8,7 @@ nonisolated enum LegacyDefaults {
     /// The settings that carry over. The display mode and menu bar metric are gone, so they don't.
     static let keys = [
         "speed", "networkUnit", "cpuSensitivity", "alertsCPU", "alertsMemory", "alertsThermal",
-        "appCount", "accent", "alertPalette", "glassTint", "popoverBackground",
+        "appCount", "accent", "alertPalette", "popoverBackground",
     ]
 
     static func migrate(into defaults: UserDefaults, from old: UserDefaults? = UserDefaults(suiteName: oldDomain)) {

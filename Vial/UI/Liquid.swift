@@ -1,8 +1,10 @@
 import SwiftUI
 
-/// A fill from the bottom up to `level`, with a gentle wave on its surface.
+/// A fill from the bottom up to `level`, with a gentle wave on its surface. The wave is a
+/// fraction of the height unless `amplitude` gives it in points.
 nonisolated struct Liquid: Shape {
     var level: Double
+    var amplitude: CGFloat?
 
     var animatableData: Double {
         get { level }
@@ -11,7 +13,7 @@ nonisolated struct Liquid: Shape {
 
     func path(in rect: CGRect) -> Path {
         let top = rect.maxY - rect.height * min(max(level, 0), 1)
-        let amplitude = level >= 1 ? 0 : rect.height * 0.08
+        let amplitude = level >= 1 ? 0 : self.amplitude ?? rect.height * 0.08
         var path = Path()
         path.move(to: CGPoint(x: rect.minX, y: top))
         path.addQuadCurve(to: CGPoint(x: rect.midX, y: top),

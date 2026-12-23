@@ -119,8 +119,6 @@ final class Preferences {
 
     var accent: AccentChoice { didSet { defaults.set(accent.rawValue, forKey: "accent") } }
     var alertPalette: AlertPalette { didSet { defaults.set(alertPalette.rawValue, forKey: "alertPalette") } }
-    /// How much the glass is darkened (or lightened, in light mode) behind the content.
-    var glassTint: Double { didSet { defaults.set(glassTint, forKey: "glassTint") } }
     var popoverBackground: PopoverBackground { didSet { defaults.set(popoverBackground.rawValue, forKey: "popoverBackground") } }
 
     static let appCounts = [3, 5, 10]
@@ -140,7 +138,6 @@ final class Preferences {
         alertsThermal = defaults.object(forKey: "alertsThermal") as? Bool ?? true
         accent = defaults.string(forKey: "accent").flatMap(AccentChoice.init) ?? .system
         alertPalette = defaults.string(forKey: "alertPalette").flatMap(AlertPalette.init) ?? .standard
-        glassTint = min(max(defaults.object(forKey: "glassTint") as? Double ?? 0.25, 0), 1)
         popoverBackground = defaults.string(forKey: "popoverBackground").flatMap(PopoverBackground.init) ?? .glass
         let count = defaults.integer(forKey: "appCount")
         appCount = Self.appCounts.contains(count) ? count : 5

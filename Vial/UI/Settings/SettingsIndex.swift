@@ -79,7 +79,7 @@ extension SettingsItem {
 
     static let appCount = SettingsItem(
         tab: .general, section: "Popover", title: "Apps listed",
-        subtitle: "How many apps the CPU and Memory pages list.",
+        subtitle: "How many apps the CPU and Memory towers list.",
         keywords: "processes top using most number")
 
     static let accent = SettingsItem(
@@ -94,12 +94,7 @@ extension SettingsItem {
         tab: .appearance, section: "Popover", title: "Background",
         keywords: "glass clear frosted blur solid opaque transparent material")
 
-    static let glassTint = SettingsItem(
-        tab: .appearance, section: "Popover", title: "Glass tint",
-        subtitle: "Dims the glass so text is easier to read.",
-        keywords: "tint scrim dim contrast readable transparency")
-
-    static let all: [SettingsItem] = [accent, glassTint, alertPalette, popoverBackground,
+    static let all: [SettingsItem] = [accent, alertPalette, popoverBackground,
         launchAtLogin, updateSpeed, networkUnit,
         alertsCPU, cpuSensitivity, alertsMemory, alertsThermal, appCount,
     ]

@@ -147,34 +147,6 @@ extension View {
     }
 }
 
-struct SettingsSlider<Readout: View>: View {
-    @Binding var value: Double
-    let range: ClosedRange<Double>
-    let step: Double
-    @ViewBuilder var readout: Readout
-
-    var body: some View {
-        HStack {
-            // Snapped by hand: passing `step` to Slider draws tick marks under the track.
-            Slider(value: snapped, in: range)
-                .frame(width: 140)
-            readout
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
-                .frame(width: 52, alignment: .trailing)
-        }
-    }
-
-    private var snapped: Binding<Double> {
-        Binding {
-            value
-        } set: {
-            let stepped = range.lowerBound + (($0 - range.lowerBound) / step).rounded() * step
-            value = min(max(stepped, range.lowerBound), range.upperBound)
-        }
-    }
-}
-
 struct ErrorLabel: View {
     let message: String?
 

@@ -30,12 +30,6 @@ struct AppearanceSettingsView: View {
                     .labelsHidden()
                     .settingsMenu()
                 }
-                SettingsRow(.glassTint) {
-                    SettingsSlider(value: $preferences.glassTint, range: 0...1, step: 0.05) {
-                        Text(Format.percent(preferences.glassTint))
-                    }
-                }
-                .settingsEnabled(preferences.popoverBackground == .glass)
             }
         }
     }

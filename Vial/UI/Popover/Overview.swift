@@ -78,11 +78,7 @@ private struct Tower: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(alignment: .bottom) {
-            Liquid(level: max(level, TubeLevel.sliver), amplitude: 4)
-                .fill(LinearGradient(colors: [color.opacity(0.42), color.opacity(0.16)], startPoint: .top, endPoint: .bottom))
-                .animation(.smooth(duration: 0.8), value: level)
-        }
+        .background { Water(level: max(level, TubeLevel.sliver), color: color) }
         .card()
         .accessibilityElement(children: .contain)
         .accessibilityLabel(kind.title)

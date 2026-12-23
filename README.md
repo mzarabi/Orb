@@ -29,7 +29,7 @@ Click the tubes and a popover opens with everything on one screen: CPU and memor
 Most stats apps are instrument panels: dozens of modules and walls of numbers. Vial stays monochrome and quiet like every other menu bar icon, and only takes on color when something actually needs your attention.
 
 **Is my Mac OK?**
-The CPU tube turns orange or red when the CPU averages above 85% over ten seconds, the memory tube when memory comes under pressure, and both when the Mac starts running hot. The popover says which, and takes you straight to the cause. You can turn each alert off and change how sensitive the CPU one is.
+The CPU tube turns orange when the CPU averages above 85% over five seconds, and red when it's flat out above 97%, the memory tube when memory stays above 90% for five seconds or comes under pressure, and both when the Mac starts running hot. The popover says which, and takes you straight to the cause. You can choose how sensitive the CPU and memory ones are, and turn the heat one off.
 
 **What's using it?**
 The CPU and Memory towers list the apps using the most (five by default), with their helper processes counted as the app (all of a browser's helpers show as the browser). System processes like WindowServer are included.

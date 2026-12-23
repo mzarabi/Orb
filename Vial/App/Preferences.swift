@@ -69,6 +69,28 @@ enum CPUSensitivity: String, CaseIterable, Identifiable {
     }
 }
 
+/// How full memory has to be before the tube asks for attention, besides the system's own
+/// memory pressure.
+enum MemorySensitivity: String, CaseIterable, Identifiable {
+    case relaxed, normal, sensitive
+    var id: Self { self }
+    var title: String {
+        switch self {
+        case .relaxed: "Relaxed · above 95%"
+        case .normal: "Normal · above 90%"
+        case .sensitive: "Sensitive · above 80%"
+        }
+    }
+
+    var threshold: Double {
+        switch self {
+        case .relaxed: 0.95
+        case .normal: 0.90
+        case .sensitive: 0.80
+        }
+    }
+}
+
 enum AccentChoice: String, CaseIterable, Identifiable {
     case system, blue, purple, pink, green, graphite
     var id: Self { self }
@@ -111,8 +133,7 @@ final class Preferences {
     var speed: UpdateSpeed { didSet { defaults.set(speed.rawValue, forKey: "speed") } }
     var networkUnit: NetworkUnit { didSet { defaults.set(networkUnit.rawValue, forKey: "networkUnit") } }
     var cpuSensitivity: CPUSensitivity { didSet { defaults.set(cpuSensitivity.rawValue, forKey: "cpuSensitivity") } }
-    var alertsCPU: Bool { didSet { defaults.set(alertsCPU, forKey: "alertsCPU") } }
-    var alertsMemory: Bool { didSet { defaults.set(alertsMemory, forKey: "alertsMemory") } }
+    var memorySensitivity: MemorySensitivity { didSet { defaults.set(memorySensitivity.rawValue, forKey: "memorySensitivity") } }
     var alertsThermal: Bool { didSet { defaults.set(alertsThermal, forKey: "alertsThermal") } }
     /// How many apps the CPU and Memory pages list.
     var appCount: Int { didSet { defaults.set(appCount, forKey: "appCount") } }
@@ -124,7 +145,7 @@ final class Preferences {
     static let appCounts = [3, 5, 10]
 
     var attentionConfig: AttentionConfig {
-        AttentionConfig(cpuEnter: cpuSensitivity.threshold, cpu: alertsCPU, memory: alertsMemory, thermal: alertsThermal)
+        AttentionConfig(cpuEnter: cpuSensitivity.threshold, memoryEnter: memorySensitivity.threshold, thermal: alertsThermal)
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -133,8 +154,7 @@ final class Preferences {
         speed = defaults.string(forKey: "speed").flatMap(UpdateSpeed.init) ?? .normal
         networkUnit = defaults.string(forKey: "networkUnit").flatMap(NetworkUnit.init) ?? .bytes
         cpuSensitivity = defaults.string(forKey: "cpuSensitivity").flatMap(CPUSensitivity.init) ?? .normal
-        alertsCPU = defaults.object(forKey: "alertsCPU") as? Bool ?? true
-        alertsMemory = defaults.object(forKey: "alertsMemory") as? Bool ?? true
+        memorySensitivity = defaults.string(forKey: "memorySensitivity").flatMap(MemorySensitivity.init) ?? .normal
         alertsThermal = defaults.object(forKey: "alertsThermal") as? Bool ?? true
         accent = defaults.string(forKey: "accent").flatMap(AccentChoice.init) ?? .system
         alertPalette = defaults.string(forKey: "alertPalette").flatMap(AlertPalette.init) ?? .standard

@@ -60,7 +60,7 @@ final class MetricsStore {
         }
         let attention = attentionMonitor.update(time: time, cpu: snapshot.cpu?.total,
                                                 pressure: snapshot.memory?.pressure, thermal: snapshot.thermalState,
-                                                config: attentionConfig)
+                                                memoryUsed: snapshot.memory?.fraction, config: attentionConfig)
         if attention != self.attention { self.attention = attention }
     }
 

@@ -60,18 +60,14 @@ extension SettingsItem {
         subtitle: "How network speeds are shown, in the menu bar and in the popover.",
         keywords: "bytes bits megabits mbps speed download upload")
 
-    static let alertsCPU = SettingsItem(
-        tab: .menuBar, section: "Alerts", title: "Busy CPU",
-        subtitle: "Turn the CPU tube orange when the CPU stays busy for ten seconds.",
-        keywords: "processor warning notify attention")
     static let cpuSensitivity = SettingsItem(
-        tab: .menuBar, section: "Alerts", title: "CPU sensitivity",
-        subtitle: "How busy the CPU has to stay before the tube reacts.",
-        keywords: "threshold percent load")
-    static let alertsMemory = SettingsItem(
-        tab: .menuBar, section: "Alerts", title: "Memory pressure",
-        subtitle: "Turn the memory tube orange or red when the system is short on memory.",
-        keywords: "ram warning notify attention")
+        tab: .menuBar, section: "Alerts", title: "CPU",
+        subtitle: "How busy the CPU has to stay for five seconds before its tube turns orange. Flat out, above 97%, turns it red.",
+        keywords: "processor threshold percent load sensitivity warning notify attention")
+    static let memorySensitivity = SettingsItem(
+        tab: .menuBar, section: "Alerts", title: "Memory",
+        subtitle: "How full memory has to stay for five seconds before its tube turns orange. High memory pressure turns it orange at once, and turns it red when critical.",
+        keywords: "ram pressure threshold percent used full sensitivity warning notify attention")
     static let alertsThermal = SettingsItem(
         tab: .menuBar, section: "Alerts", title: "Running hot",
         subtitle: "Turn both tubes orange or red when the Mac is getting too hot.",
@@ -96,6 +92,6 @@ extension SettingsItem {
 
     static let all: [SettingsItem] = [accent, alertPalette, popoverBackground,
         launchAtLogin, updateSpeed, networkUnit,
-        alertsCPU, cpuSensitivity, alertsMemory, alertsThermal, appCount,
+        cpuSensitivity, memorySensitivity, alertsThermal, appCount,
     ]
 }

@@ -7,7 +7,7 @@ nonisolated enum LegacyDefaults {
     static let migratedKey = "migratedFromOrb"
     /// The settings that carry over. The display mode and menu bar metric are gone, so they don't.
     static let keys = [
-        "speed", "networkUnit", "cpuSensitivity", "alertsCPU", "alertsMemory", "alertsThermal",
+        "speed", "networkUnit", "cpuSensitivity", "alertsThermal",
         "appCount", "accent", "alertPalette", "popoverBackground",
     ]
 

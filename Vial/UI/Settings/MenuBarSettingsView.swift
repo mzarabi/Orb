@@ -16,7 +16,6 @@ struct MenuBarSettingsView: View {
             }
 
             SettingsSection(title: "Alerts") {
-                SettingsRow(.alertsCPU) { SettingsSwitch(isOn: $preferences.alertsCPU) }
                 SettingsRow(.cpuSensitivity) {
                     Picker("", selection: $preferences.cpuSensitivity) {
                         ForEach(CPUSensitivity.allCases) { Text($0.title).tag($0) }
@@ -24,8 +23,13 @@ struct MenuBarSettingsView: View {
                     .labelsHidden()
                     .settingsMenu()
                 }
-                .settingsEnabled(preferences.alertsCPU)
-                SettingsRow(.alertsMemory) { SettingsSwitch(isOn: $preferences.alertsMemory) }
+                SettingsRow(.memorySensitivity) {
+                    Picker("", selection: $preferences.memorySensitivity) {
+                        ForEach(MemorySensitivity.allCases) { Text($0.title).tag($0) }
+                    }
+                    .labelsHidden()
+                    .settingsMenu()
+                }
                 SettingsRow(.alertsThermal) { SettingsSwitch(isOn: $preferences.alertsThermal) }
             }
 

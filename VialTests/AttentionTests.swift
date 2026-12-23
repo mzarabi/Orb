@@ -19,7 +19,7 @@ struct AttentionTests {
 
     @Test func briefSpikeIsIgnored() {
         var monitor = AttentionMonitor()
-        #expect(run(&monitor, loads: [0.2, 0.2, 1, 1, 1]) == nil)
+        #expect(run(&monitor, loads: [0.2, 0.2, 0.2, 1, 1]) == nil)
     }
 
     @Test func sustainedLoadAsksForAttention() {
@@ -115,14 +115,55 @@ struct TemperatureTests {
         #expect(busy(0.8, config: AttentionConfig(cpuEnter: 0.75)) == Attention(reason: .cpu, severity: .warning))
     }
 
-    @Test func disabledKindsStaySilent() {
+    @Test func aPeggedCPUTurnsRedAndEasesBackToOrange() {
         var monitor = AttentionMonitor()
-        let config = AttentionConfig(cpu: false, memory: false, thermal: false)
         var result: Attention?
-        for index in 0..<6 {
-            result = monitor.update(time: Double(index) * 2, cpu: 1, pressure: .critical, thermal: .critical, config: config)
+        for index in 0..<6 { result = monitor.update(time: Double(index) * 2, cpu: 0.98, pressure: .normal, thermal: .nominal) }
+        #expect(result == Attention(reason: .cpu, severity: .critical))
+        // Still busy but under 90%: back to orange, and red needs 97% again.
+        for index in 6..<20 { result = monitor.update(time: Double(index) * 2, cpu: 0.88, pressure: .normal, thermal: .nominal) }
+        #expect(result == Attention(reason: .cpu, severity: .warning))
+    }
+
+    @Test func busyButNotPeggedStaysOrange() {
+        #expect(busy(0.95, config: AttentionConfig()) == Attention(reason: .cpu, severity: .warning))
+    }
+
+    /// Feeds one memory reading a second and returns the last result.
+    private func memory(_ used: [Double], config: AttentionConfig = AttentionConfig()) -> [Attention?] {
+        var monitor = AttentionMonitor()
+        return used.enumerated().map {
+            monitor.update(time: Double($0.offset), cpu: 0.1, pressure: .normal, thermal: .nominal, memoryUsed: $0.element, config: config)
         }
-        #expect(result == nil)
+    }
+
+    private func steady(_ value: Double, _ seconds: Int = 6) -> [Double] { Array(repeating: value, count: seconds) }
+
+    @Test func fullMemoryAsksForAttentionWithoutPressure() {
+        #expect(memory(steady(0.89)).last! == nil)
+        #expect(memory(steady(0.91)).last! == Attention(reason: .memory, severity: .warning))
+    }
+
+    @Test func aBriefMemorySpikeIsIgnored() {
+        #expect(memory(steady(0.7, 4) + [0.99, 0.99]).last! == nil)
+    }
+
+    @Test func memoryCalmsDownOnlyFivePointsBelowTheLine() {
+        let results = memory(steady(0.92) + steady(0.88) + steady(0.84))
+        #expect(results[11] == Attention(reason: .memory, severity: .warning))
+        #expect(results.last! == nil)
+    }
+
+    @MainActor @Test func memorySensitivityMovesTheLine() {
+        #expect(memory(steady(0.85), config: AttentionConfig(memoryEnter: MemorySensitivity.sensitive.threshold)).last! != nil)
+        #expect(memory(steady(0.97), config: AttentionConfig(memoryEnter: MemorySensitivity.relaxed.threshold)).last! != nil)
+        #expect(memory(steady(0.93), config: AttentionConfig(memoryEnter: MemorySensitivity.relaxed.threshold)).last! == nil)
+    }
+
+    @Test func heatAlertsCanBeTurnedOff() {
+        var monitor = AttentionMonitor()
+        let config = AttentionConfig(thermal: false)
+        #expect(monitor.update(time: 0, cpu: 0.1, pressure: .normal, thermal: .critical, config: config) == nil)
     }
 
     @MainActor @Test func alertPalettesKeepWarningAndCriticalApart() {

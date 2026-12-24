@@ -26,7 +26,6 @@ struct Water: View {
         ZStack {
             WaterShape(level: level, phase: phase, amplitude: amplitude)
                 .fill(LinearGradient(colors: [color.opacity(0.55), color.opacity(0.2)], startPoint: .top, endPoint: .bottom))
-            // The bright edge where the liquid meets the air.
             WaterShape(level: level, phase: phase, amplitude: amplitude, closed: false)
                 .stroke(LinearGradient(colors: [.white.opacity(0.55), .white.opacity(0.15)], startPoint: .leading, endPoint: .trailing),
                         style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))

@@ -24,12 +24,10 @@ func drawTube(_ cg: CGContext, degrees: CGFloat, liquid: CGColor, edge: CGColor,
     let body = CGPath(roundedRect: CGRect(x: 50, y: 14, width: 28, height: 98), cornerWidth: 14, cornerHeight: 14,
                       transform: nil)
 
-    // Faint glass.
     cg.setFillColor(color(0xFFFFFF, 0.08))
     cg.addPath(body)
     cg.fillPath()
 
-    // Liquid with a gentle swell on top, no highlight.
     cg.saveGState()
     cg.addPath(body)
     cg.clip()
@@ -46,7 +44,6 @@ func drawTube(_ cg: CGContext, degrees: CGFloat, liquid: CGColor, edge: CGColor,
     cg.fillPath()
     cg.restoreGState()
 
-    // The glowing edge.
     cg.setShadow(offset: .zero, blur: 3, color: edge.copy(alpha: 0.7)!)
     cg.setStrokeColor(edge)
     cg.setLineWidth(4.5)
